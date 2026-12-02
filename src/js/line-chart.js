@@ -71,7 +71,8 @@ function lcNote(data) {
 function drawLineChart(svgEl, data, options = {}) {
     const ind = data.indicator;
     const selected = options.selected ?? data.country;
-    const margin = { top: 28, right: options.endLabels ? 170 : 24, bottom: 40, left: 64 };
+    // endLabels (story charts): more room on the right for the labels, and above for the unit.
+    const margin = { top: options.endLabels ? 48 : 28, right: options.endLabels ? 170 : 24, bottom: 40, left: 64 };
     const { chart, boundedWidth: w, boundedHeight: h } =
         createChartFrame(svgEl, 800, 420, margin);
 
@@ -106,7 +107,7 @@ function drawLineChart(svgEl, data, options = {}) {
     chart.append("g").attr("class", "axis")
         .call(d3.axisLeft(y).ticks(5).tickFormat(v => formatNumber(v, ind)));
     chart.append("text").attr("class", "axis-title")
-        .attr("x", -margin.left + 8).attr("y", -12)
+        .attr("x", -margin.left + 8).attr("y", -margin.top + 18)
         .attr("fill", "currentColor")
         .text(ind.unit);
 

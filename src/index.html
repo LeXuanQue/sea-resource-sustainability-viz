@@ -41,33 +41,44 @@
     <!-- M10 story blocks: readable without interaction. Every number is a span[data-key]
          that story.js fills from data/story.json.keys; no number is typed here. -->
     <section id="story" class="story" aria-label="Three stories">
-      <!-- Block 1 is a scroll story: the chart stays on screen while the steps scroll past it,
-           and scrolly.js changes what the chart shows at each step (data-step on the article). -->
+      <!-- Block 1 is a scroll story: the stage (chart and text) stays on screen while empty
+           triggers scroll underneath it; scrolly.js shows one step at a time and sets
+           data-step on the article, which style.css uses to reveal the chart layer by layer. -->
       <article id="story-forest" class="story-block scrolly" data-step="1">
-        <div class="scrolly-graphic">
+        <div class="scrolly-stage">
           <figure class="story-figure">
             <svg id="story-forest-chart" class="chart story-chart" viewBox="0 0 800 420" role="img" aria-label="Forest area of the 8 countries, 1990 to 2022, with the regional median"></svg>
             <figcaption class="story-caption">Other countries in grey, hover a point to name it.</figcaption>
           </figure>
-        </div>
-        <div class="scrolly-steps">
-          <h2 class="story-heading">Forest Area: Viet Nam's Remarkable Reforestation Surpasses Regional Median</h2>
-          <div class="step" data-step="1">
-            <p class="story-text">In 1990, forests covered <span data-key="forest_val_1990"></span>% of Viet Nam's land area.</p>
-          </div>
-          <div class="step" data-step="2">
-            <p class="story-text">By 2022 they covered <span data-key="forest_val_2022"></span>%, a change of <span data-key="forest_change"></span> percentage points.</p>
-          </div>
-          <div class="step" data-step="3">
-            <p class="story-text">It is the only one of the 8 countries with such a sustained recovery. Most of the others lost forest.</p>
-          </div>
-          <div class="step" data-step="4">
-            <p class="story-text">In 1990 Viet Nam started far below the regional median of <span data-key="forest_median_1990"></span>%.</p>
-          </div>
-          <div class="step" data-step="5">
-            <p class="story-text">It caught up with the median in <span data-key="forest_level_year"></span> and has stayed above it since <span data-key="forest_cross_year"></span>. In 2022 the median was <span data-key="forest_median_2022"></span>%, and Viet Nam's verdict was <span data-key="forest_verdict"></span>.</p>
+          <div class="scrolly-text">
+            <h2 class="story-heading">Forest Area: Viet Nam's Remarkable Reforestation Surpasses Regional Median</h2>
+            <div class="scrolly-steps">
+              <div class="step" data-step="1">
+                <p class="story-text">In 1990, forests covered <span data-key="forest_val_1990"></span>% of Viet Nam's land area.</p>
+              </div>
+              <div class="step" data-step="2">
+                <p class="story-text">By 2022 they covered <span data-key="forest_val_2022"></span>%, a change of <span data-key="forest_change"></span> percentage points.</p>
+              </div>
+              <div class="step" data-step="3">
+                <p class="story-text">It is the only one of the 8 countries with such a sustained recovery. Most of the others lost forest.</p>
+              </div>
+              <div class="step" data-step="4">
+                <p class="story-text">In 1990 Viet Nam started far below the regional median of <span data-key="forest_median_1990"></span>%.</p>
+              </div>
+              <div class="step" data-step="5">
+                <p class="story-text">It caught up with the median in <span data-key="forest_level_year"></span> and has stayed above it since <span data-key="forest_cross_year"></span>. In 2022 the median was <span data-key="forest_median_2022"></span>%, and Viet Nam's verdict was <span data-key="forest_verdict"></span>.</p>
+              </div>
+            </div>
+            <ol class="scrolly-progress" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
             <p class="story-source">Source: World Bank Sovereign ESG Data.</p>
           </div>
+        </div>
+        <div class="scrolly-track" aria-hidden="true">
+          <div class="scrolly-trigger" data-step="1"></div>
+          <div class="scrolly-trigger" data-step="2"></div>
+          <div class="scrolly-trigger" data-step="3"></div>
+          <div class="scrolly-trigger" data-step="4"></div>
+          <div class="scrolly-trigger" data-step="5"></div>
         </div>
       </article>
 

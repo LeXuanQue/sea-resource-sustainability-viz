@@ -642,41 +642,82 @@ svg.chart {
 .story-source a { color: inherit; }
 
 /* ---------- Scroll story (src/js/scrolly.js) ----------
-   The chart stays on screen (sticky) while the steps scroll past. The article's data-step
-   says which step is in the middle of the window; the rules below show one more layer of
-   the chart at each step. data-step="all" (no IntersectionObserver) shows everything. */
+   The stage (chart and text) is sticky and fills the window while the empty triggers
+   scroll underneath it. The article's data-step says which step is current: its text
+   fades in in place, and the rules below show one more layer of the chart. The stage is
+   wider than the page column so the chart can be large. data-step="all" shows everything. */
 .story-block.scrolly {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 40px;
-  align-items: start;
+  display: block;
+  position: relative;
+  width: min(1240px, 100vw - 80px);
+  margin-left: 50%;
+  transform: translateX(-50%);
 }
 
-.scrolly-graphic {           /* full window height, chart centred: it sits level with the active step */
+.scrolly-stage {
   position: sticky;
   top: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 2.8fr) minmax(300px, 1fr);
+  gap: 48px;
   align-items: center;
   height: 100vh;
 }
 
-.scrolly-graphic .story-figure { width: 100%; }
+.scrolly-stage .story-figure { width: 100%; }
 
-.scrolly-steps { padding-bottom: 20vh; }
+.scrolly-text { min-width: 0; padding-right: 8px; }
+.scrolly-text .story-heading { font-size: 1.375rem; }
 
-.scrolly .step {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 70vh;
-  opacity: 0.25;
-  transition: opacity 0.4s;
+.scrolly-track {
+  position: relative;
+  margin-top: -100vh;          /* triggers run underneath the stage, not after it */
+  pointer-events: none;        /* the chart under them stays hoverable */
 }
 
-.scrolly .step.is-active,
-.scrolly[data-step="all"] .step { opacity: 1; }
+.scrolly-trigger { height: 85vh; }
+.scrolly-trigger:last-child { height: 115vh; }
 
-.scrolly .step .story-text { font-size: 1.25rem; line-height: 1.55; }
+/* Text: all steps sit in the same place; only the current one is visible */
+.scrolly-steps {
+  display: grid;
+  margin-top: 20px;
+}
+
+.scrolly-steps .step {
+  grid-area: 1 / 1;            /* stacked on top of each other */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+}
+
+.scrolly-steps .step.is-active,
+.scrolly[data-step="all"] .scrolly-steps .step {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s ease, visibility 0s;
+}
+
+.scrolly .step .story-text { margin: 0; font-size: 1.375rem; line-height: 1.5; }
+
+/* Progress dots: how far through the story the reader is */
+.scrolly-progress {
+  display: flex;
+  gap: 8px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scrolly-progress li {
+  width: 28px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-border);
+  transition: background 0.4s;
+}
+
+.scrolly-progress li.is-done { background: var(--color-vn); }
 
 /* Chart layers, hidden until their step */
 .scrolly svg .line:not(.line-vn):not(.line-selected),
@@ -685,7 +726,7 @@ svg.chart {
 .scrolly svg .end-label,
 .scrolly svg .scrolly-mark {
   opacity: 0;
-  transition: opacity 0.5s;
+  transition: opacity 0.6s ease;
   pointer-events: none;
 }
 
@@ -723,8 +764,18 @@ svg.chart {
 .scrolly-year line { stroke: var(--color-text); stroke-width: 1.5px; stroke-dasharray: 3 4; }
 .scrolly-year text { fill: var(--color-text); font-size: 18px; }
 
+/* White halo behind text drawn over lines, so labels never sit on a line unreadably */
+.scrolly-mark text,
+.end-label text,
+.story-chart .axis-title {
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .scrolly .step,
+  .scrolly-steps .step,
   .scrolly svg * { transition: none; }
 }
 
@@ -802,22 +853,21 @@ svg.chart {
     gap: 24px;
   }
 
-  .story-block,
-  .story-block.scrolly {
+  .story-block {
     grid-template-columns: 1fr;
     gap: 16px;
   }
 
-  /* Phone: the chart sticks at the top, the steps scroll underneath it */
-  .scrolly-graphic {
-    top: 0;
-    height: auto;
-    z-index: 1;
-    padding: 8px 0;
-    background: var(--color-bg);
+  /* Phone: chart on top, current step's text underneath, both inside the sticky stage */
+  .story-block.scrolly { width: 100%; margin-left: 0; transform: none; }
+
+  .scrolly-stage {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-content: center;
   }
 
-  .scrolly .step { min-height: 60vh; }
+  .scrolly .step .story-text { font-size: 1.0625rem; }
 
   .story-body { order: -1; }
 }
