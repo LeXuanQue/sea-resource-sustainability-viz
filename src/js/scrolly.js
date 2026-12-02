@@ -4,6 +4,7 @@
 // How it works:
 //   - the stage (chart and text) is sticky, so it stays on screen while the empty
 //     .scrolly-trigger elements underneath scroll past;
+//   - elements with data-reveal="N" get .is-shown from step N on (the hero builds up this way);
 //   - when a trigger reaches the middle of the window, the article gets data-step="N";
 //   - style.css fades in the text of step N in place (no sliding) and shows or hides the
 //     chart layers from that attribute; marks added here carry data-show="N ..." for the
@@ -37,14 +38,17 @@ function watchSteps(article) {
     const triggers = article.querySelectorAll(".scrolly-trigger");
     const steps = article.querySelectorAll(".step");
     const dots = article.querySelectorAll(".scrolly-progress li");
+    const reveals = article.querySelectorAll("[data-reveal]");   // shown from their step onward
     const show = n => {
         article.dataset.step = n;
+        reveals.forEach(r => r.classList.toggle("is-shown", Number(r.dataset.reveal) <= Number(n)));
         steps.forEach(s => s.classList.toggle("is-active", s.dataset.step === n));
         dots.forEach((d, i) => d.classList.toggle("is-done", i < Number(n)));
     };
     show(article.dataset.step || "1");
     if (!("IntersectionObserver" in window)) {
         article.dataset.step = "all";   // old browser: show the full chart and all steps
+        reveals.forEach(r => r.classList.add("is-shown"));
         return;
     }
     const observer = new IntersectionObserver(entries => {
@@ -83,3 +87,7 @@ function initForestScrolly(article, drawn, lineData, keys) {
 
     watchSteps(article);
 }
+
+// The hero needs no chart, so it starts watching as soon as this file loads.
+const heroScrolly = document.querySelector(".hero-scrolly");
+if (heroScrolly) watchSteps(heroScrolly);
