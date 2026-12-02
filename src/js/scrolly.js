@@ -1,56 +1,66 @@
-// Scroll story for the story blocks (M10): the chart stays on screen while the text steps
-// scroll past it, and each step shows one more piece of the chart.
+// Scroll stories for the three story blocks (M10): the chart stays on screen while the text
+// steps scroll past it, and each step shows one idea and, where needed, one more chart layer.
 //
 // How it works:
 //   - the stage (chart and text) is sticky, so it stays on screen while the empty
 //     .scrolly-trigger elements underneath scroll past;
-//   - elements with data-reveal="N" get .is-shown from step N on (the hero builds up this way);
-//   - when a trigger reaches the middle of the window, the article gets data-step="N";
-//   - style.css fades in the text of step N in place (no sliding) and shows or hides the
-//     chart layers from that attribute; marks added here carry data-show="N ..." for the
-//     steps they belong to.
-// Every number comes from story.json (passed in as keys); nothing is computed here.
+//   - when a trigger reaches the middle of the window, the article gets data-step="N" and
+//     the text of step N fades in in place (no sliding);
+//   - the article's data-line, data-others, data-median, data-median-label and data-focus
+//     attributes give the step from which each chart layer shows; from that step on, the
+//     article carries the class show-line, show-others, ... and style.css reveals the layer;
+//   - marks added here carry data-show="N ..." for the steps they belong to.
+// Every number comes from story.json or the chart data; nothing is computed here.
 //
 // Depends on: D3 v7, chart-utils.js, line-chart.js (drawLineChart returns {chart, x, y}).
-// Called from story.js after the story chart is drawn:
-//   initForestScrolly(articleEl, drawResult, lineData, keys);
+// Called from story.js after each story chart is drawn:
+//   initLineScrolly(articleEl, drawResult, lineData, plan);
+//   initBarScrolly(articleEl, focusCode);
+
+const SCROLLY_LAYERS = ["line", "others", "median", "median-label", "focus"];
 
 /** Highlighted point with a short label; `show` lists the steps it appears in. */
-function scrollyPoint(chart, x, y, d, label, cls, show, anchor = "start", below = false) {
+function scrollyPoint(chart, x, y, d, label, cls, show, place) {
     const g = chart.append("g").attr("class", `scrolly-mark ${cls}`).attr("data-show", show);
+    const end = place === "end";
+    if (end) g.classed("is-end", true);   // waits until the line has been drawn to it
     g.append("circle").attr("cx", x(d.y)).attr("cy", y(d.v)).attr("r", 7);
     g.append("text")
-        .attr("x", x(d.y) + (anchor === "start" ? 14 : -14))
-        .attr("y", y(d.v) + (below ? 30 : -16))
-        .attr("text-anchor", anchor)
+        .attr("x", x(d.y) + (end ? -14 : 14))
+        .attr("y", y(d.v) + (place === "below" ? 30 : -16))
+        .attr("text-anchor", end ? "end" : "start")
         .text(label);
 }
 
 /** Vertical marker at a year with a label at the top; `show` lists its steps. */
-function scrollyYear(chart, x, h, year, label, show, labelY = 14) {
+function scrollyYear(chart, x, h, year, label, show) {
     const g = chart.append("g").attr("class", "scrolly-mark scrolly-year").attr("data-show", show);
     g.append("line").attr("x1", x(year)).attr("x2", x(year)).attr("y1", 0).attr("y2", h);
-    g.append("text").attr("x", x(year) - 8).attr("y", labelY).attr("text-anchor", "end").text(label);
+    g.append("text").attr("x", x(year) - 8).attr("y", 14).attr("text-anchor", "end").text(label);
 }
 
-/** Watches the triggers of one article and sets data-step on it. */
+/** Watches the triggers of one article and sets data-step and the layer classes on it. */
 function watchSteps(article) {
     const triggers = article.querySelectorAll(".scrolly-trigger");
     const steps = article.querySelectorAll(".step");
     const dots = article.querySelectorAll(".scrolly-progress li");
-    const reveals = article.querySelectorAll("[data-reveal]");   // shown from their step onward
+    const from = {};
+    SCROLLY_LAYERS.forEach(layer => {
+        const v = article.getAttribute(`data-${layer}`);
+        if (v) from[layer] = Number(v);
+    });
     const show = n => {
         article.dataset.step = n;
-        reveals.forEach(r => r.classList.toggle("is-shown", Number(r.dataset.reveal) <= Number(n)));
+        const k = n === "all" ? Infinity : Number(n);
         steps.forEach(s => s.classList.toggle("is-active", s.dataset.step === n));
-        dots.forEach((d, i) => d.classList.toggle("is-done", i < Number(n)));
+        dots.forEach((d, i) => d.classList.toggle("is-done", i < k));
+        Object.entries(from).forEach(([layer, step]) => article.classList.toggle(`show-${layer}`, k >= step));
     };
-    show(article.dataset.step || "1");
     if (!("IntersectionObserver" in window)) {
-        article.dataset.step = "all";   // old browser: show the full chart and all steps
-        reveals.forEach(r => r.classList.add("is-shown"));
+        show("all");   // old browser: the full chart and every step
         return;
     }
+    show(article.dataset.step || "1");
     const observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
             if (entry.isIntersecting) show(entry.target.dataset.step);
@@ -60,31 +70,38 @@ function watchSteps(article) {
 }
 
 /**
- * Block 1, forest area. Steps:
- *   1 Viet Nam alone, 1990 value   2 Viet Nam's line draws to 2022   3 the other countries
- *   4 the median, 1990 value       5 the years Viet Nam caught up and passed the median
+ * Line chart story: Viet Nam's line draws itself in, and marks show at their steps.
+ * plan.marks: [year, "vn" | "median", steps, "below" | "above" | "end"]
+ * plan.yearLine: { year, label, show } or null
  */
-function initForestScrolly(article, drawn, lineData, keys) {
+function initLineScrolly(article, drawn, lineData, plan) {
     if (!article || !drawn) return;
     const { chart, x, y } = drawn;
     const h = y.range()[0];
-    const vn = lineData.series.VNM;
     const at = (rows, year) => rows.find(d => d.y === year && d.v !== null);
-
-    const vn1990 = at(vn, 1990);
-    const vn2022 = at(vn, 2022);
-    const med1990 = at(lineData.median, 1990);
-    const unit = "%";
+    const pct = v => `${formatNumber(v, lineData.indicator)}%`;
 
     // pathLength=1 lets style.css draw the line in with a dash offset from 1 to 0
     chart.selectAll(".line-vn").attr("pathLength", 1);
 
-    if (vn1990) scrollyPoint(chart, x, y, vn1990, `${formatNumber(vn1990.v, lineData.indicator)}${unit} in 1990`, "scrolly-vn", "1 2", "start", true);
-    if (vn2022) scrollyPoint(chart, x, y, vn2022, `${formatNumber(vn2022.v, lineData.indicator)}${unit} in 2022`, "scrolly-vn", "2", "end");
-    if (med1990) scrollyPoint(chart, x, y, med1990, `median ${formatNumber(med1990.v, lineData.indicator)}${unit}`, "scrolly-median", "4");
-    if (keys.forest_level_year) scrollyYear(chart, x, h, keys.forest_level_year, `level from ${keys.forest_level_year}`, "5");
-    if (keys.forest_cross_year) scrollyYear(chart, x, h, keys.forest_cross_year, `above from ${keys.forest_cross_year}`, "5", 40);
+    (plan.marks || []).forEach(([year, series, show, place]) => {
+        const rows = series === "vn" ? lineData.series[STORY_COUNTRY] : lineData.median;
+        const d = rows && at(rows, year);
+        if (!d) return;
+        const label = series === "vn" ? `${pct(d.v)} in ${year}` : `median ${pct(d.v)}`;
+        scrollyPoint(chart, x, y, d, label, series === "vn" ? "scrolly-vn" : "scrolly-median", show, place);
+    });
+    if (plan.yearLine) scrollyYear(chart, x, h, plan.yearLine.year, plan.yearLine.label, plan.yearLine.show);
 
     watchSteps(article);
 }
 
+/** Bar chart story: the median shows at its step; at the focus step only Viet Nam and
+ *  the focus country stay strong. */
+function initBarScrolly(article, focusCode) {
+    if (!article) return;
+    if (focusCode) {
+        article.querySelectorAll(`.bar-row[data-code="${focusCode}"]`).forEach(r => r.classList.add("is-focus"));
+    }
+    watchSteps(article);
+}

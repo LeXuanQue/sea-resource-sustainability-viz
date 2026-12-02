@@ -541,34 +541,12 @@ svg.chart {
 .js .kpi.is-in { opacity: 1; transform: none; }
 .js .lead-in { animation: hero-in 0.7s ease 3s both; }
 
-/* Start and end values (or the median) under the KPI label */
+/* One plain line under the KPI label: start and end, and Viet Nam's place among the 8 */
 .kpi-range {
   font-size: 0.9375rem;
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
 }
-
-/* Dot strip: the 8 countries on the same measure */
-.kpi-strip { width: 100%; max-width: 320px; height: auto; overflow: visible; margin-top: 4px; }
-.strip-axis { stroke: var(--color-border); stroke-width: 1.5px; }
-.strip-dot { fill: var(--color-other); }
-.strip-ref line { stroke: var(--color-muted); stroke-width: 1px; }
-.strip-ref text { font-size: 11px; fill: var(--color-muted); }
-.strip-median line { stroke: var(--color-median); stroke-width: 2.5px; stroke-dasharray: 4 3; }
-.strip-far { font-size: 11px; fill: var(--color-muted); }
-.strip-note { font-size: 10px; fill: var(--color-muted); }
-.strip-vn circle { fill: var(--color-vn); stroke: var(--color-surface); stroke-width: 2px; }
-.strip-vn text { font-size: 12px; font-weight: 700; fill: var(--color-vn); }
-
-/* Viet Nam's place among the 8, in the verdict colour */
-.kpi-place {
-  font-size: 0.9375rem;
-  font-weight: 700;
-  text-transform: none;
-}
-.kpi-place[data-verdict="better"] { color: var(--color-verdict-better); }
-.kpi-place[data-verdict="worse"] { color: var(--color-verdict-worse); }
-.kpi-place[data-verdict="level"] { color: var(--color-verdict-level); }
 
 .hero-answer {
   margin: 16px 0 0;
@@ -722,6 +700,9 @@ svg.chart {
   font-variant-numeric: tabular-nums;
 }
 .step-figure.is-vn { color: var(--color-vn); }
+.step-figure.is-pair { white-space: nowrap; font-size: clamp(2rem, 1.4rem + 1.8vw, 2.75rem); }
+.step-figure.is-words { font-size: clamp(2rem, 1.4rem + 1.8vw, 2.75rem); }
+.step-figure.is-words::first-letter { text-transform: uppercase; }
 .step-figure.is-median { text-decoration: underline 6px var(--color-median); text-underline-offset: 10px; }
 
 .scrolly-track {
@@ -760,13 +741,13 @@ svg.chart {
 .scrolly svg .line:not(.line-vn) { stroke-width: 1.5px; }
 .scrolly svg .line-vn { stroke-width: 4px; }
 
-/* Viet Nam's line draws itself from 1990 to 2022 at step 2 */
+/* Viet Nam's line draws itself in at its step (data-line) */
 .scrolly svg .line-vn {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   transition: stroke-dashoffset 1.6s cubic-bezier(.4, 0, .2, 1);
 }
-.scrolly:not([data-step="1"]) svg .line-vn { stroke-dashoffset: 0; }
+.scrolly.show-line svg .line-vn { stroke-dashoffset: 0; }
 
 /* Progress dots: how far through the story the reader is */
 .scrolly-progress {           /* above the heading, in place of a decorative rule */
@@ -798,23 +779,25 @@ svg.chart {
   pointer-events: none;
 }
 
-/* Step 3: the other countries; Viet Nam's end label */
-.scrolly:is([data-step="3"], [data-step="4"], [data-step="5"], [data-step="all"]) svg .line:not(.line-vn):not(.line-selected),
-.scrolly:is([data-step="3"], [data-step="4"], [data-step="5"], [data-step="all"]) svg .dot:not(.dot-vn):not(.median-dot),
-.scrolly:is([data-step="3"], [data-step="4"], [data-step="5"], [data-step="all"]) svg .end-label-vn {
+/* Layers, from the step given on the article (scrolly.js adds show-*) */
+.scrolly.show-others svg .line:not(.line-vn):not(.line-selected),
+.scrolly.show-others svg .end-label-vn {
   opacity: 1;
   pointer-events: auto;
 }
+.scrolly.show-others svg .dot:not(.dot-vn):not(.median-dot) { pointer-events: auto; }
 
-/* Step 4: the regional median */
-.scrolly:is([data-step="4"], [data-step="5"], [data-step="all"]) svg .median-line,
-.scrolly:is([data-step="4"], [data-step="5"], [data-step="all"]) svg .median-dot {
-  opacity: 1;
-  pointer-events: auto;
-}
+.scrolly.show-median svg .median-line,
+.scrolly.show-median svg .median-dot { opacity: 1; pointer-events: auto; }
 
-/* Step 5: the median's end label */
-.scrolly:is([data-step="5"], [data-step="all"]) svg .end-label-median { opacity: 1; }
+.scrolly.show-median-label svg .end-label-median,
+.scrolly svg .bar-median-label { opacity: 0; transition: opacity 0.6s ease; }
+.scrolly.show-median-label svg .end-label-median,
+.scrolly.show-median-label svg .bar-median-label { opacity: 1; }
+
+/* Bar story: at the focus step only Viet Nam and the focus country stay strong */
+.scrolly svg .bar-row { transition: opacity 0.6s ease; }
+.scrolly.show-focus svg .bar-row:not(.is-focus):not([data-code="VNM"]) { opacity: 0.3; }
 
 /* Step marks: shown only in the steps listed in their data-show */
 .scrolly[data-step="1"] svg .scrolly-mark[data-show~="1"],
@@ -823,8 +806,8 @@ svg.chart {
 .scrolly[data-step="4"] svg .scrolly-mark[data-show~="4"],
 .scrolly[data-step="5"] svg .scrolly-mark[data-show~="5"] { opacity: 1; }
 
-/* Viet Nam's 2022 mark waits until the line has reached it */
-.scrolly[data-step="2"] svg .scrolly-mark[data-show="2"] { transition-delay: 1.2s; }
+/* Viet Nam's last mark waits until the line has reached it */
+.scrolly svg .scrolly-mark.is-end { transition-delay: 1.2s; }
 
 .scrolly-mark circle { fill: var(--color-surface); stroke-width: 3px; }
 .scrolly-mark text { font-family: var(--font-body); font-size: 22px; font-weight: 700; }

@@ -48,6 +48,12 @@ def to_number(d):
     return int(d) if d == d.to_integral_value() else float(d)
 
 
+def ordinal(n):
+    """1 -> "1st", 4 -> "4th", 12 -> "12th"."""
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
 def main():
     values = load("values.json")
     snapshot = load("snapshot.json")
@@ -170,40 +176,51 @@ def main():
                 for c in names if row.get((ind_id, c, year)) is not None]
 
     def place(strip, kind):
-        """Where Viet Nam sits among the countries in the strip, in words."""
+        """Where Viet Nam sits among the countries, in words."""
         vals = sorted(d["v"] for d in strip)
         vn = next(d["v"] for d in strip if d["c"] == COUNTRY)
         n = len(strip)
         if kind == "change" and vn == vals[-1] and vn > 0:
-            return f"largest gain of {n}"
+            return f"biggest gain of the {n}"
         if kind == "change" and vn == vals[0] and vn < 0:
-            return f"largest fall of {n}"
+            return f"biggest fall of the {n}"
         if kind == "level" and vn == vals[0]:
-            return f"lowest of {n}"
+            return f"lowest of the {n}"
         if kind == "level" and vn == vals[-1]:
-            return f"highest of {n}"
-        rank = sorted(vals, reverse=True).index(vn) + 1
-        return f"{rank} of {n}, highest first"
+            return f"highest of the {n}"
+        return f"{ordinal(sorted(vals, reverse=True).index(vn) + 1)} of the {n}"
 
     forest_strip = change_strip("forest_area", 1990, 2022)
     renew_strip = change_strip("renewable_energy", 1990, 2021)
     protect_strip = level_strip("protected_areas", 2023)
 
-    # Hero KPIs. from/to: Viet Nam's start and end values; strip: the 8 countries on the
-    # same measure, for the dot strip under each number; place: Viet Nam's place in it.
+    # Viet Nam's place among the 8, in words, for the hero and the story steps
+    keys["forest_place"] = place(forest_strip, "change")
+    keys["renewable_place"] = place(renew_strip, "change")
+    keys["protected_place"] = place(protect_strip, "level")
+    keys["renewable_elec_rank_ord"] = ordinal(keys["renewable_elec_rank"])
+    # Block 3, last step: the country protecting the most, and how many times Viet Nam's share
+    top = max(protect_strip, key=lambda d: d["v"])
+    keys["protected_top_name"] = top["name"]
+    keys["protected_top_val"] = top["v"]
+    keys["protected_top_times"] = to_number(
+        (Decimal(str(top["v"])) / Decimal(str(keys["protected_val_2023"]))).quantize(Decimal(1), rounding=ROUND_HALF_UP))
+
+    # Hero KPIs. from/to: Viet Nam's start and end values (changes); median: the regional
+    # median (levels); place: Viet Nam's place among the 8 countries, in words.
     kpis = {
         "forest": {"value": keys["forest_change"], "unit": "pts",
                    "verdict": keys["forest_verdict"], "years": [1990, 2022],
                    "from": keys["forest_val_1990"], "to": keys["forest_val_2022"],
-                   "strip": forest_strip, "place": place(forest_strip, "change")},
+                   "place": keys["forest_place"]},
         "renewable": {"value": keys["renewable_change"], "unit": "pts",
                       "verdict": keys["renewable_verdict"], "years": [1990, 2021],
                       "from": keys["renewable_val_1990"], "to": keys["renewable_val_2021"],
-                      "strip": renew_strip, "place": place(renew_strip, "change")},
+                      "place": keys["renewable_place"]},
         "protected": {"value": keys["protected_val_2023"], "unit": "%",
                       "verdict": keys["protected_verdict"], "years": [2023],
                       "median": keys["protected_median_2023"],
-                      "strip": protect_strip, "place": place(protect_strip, "level")},
+                      "place": keys["protected_place"]},
     }
 
     story = {

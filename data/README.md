@@ -206,8 +206,7 @@ cards from `kpis`.
   "meta": {"country": "VNM", "source": "...", "accessed": "2026-10-02", "generatedBy": "scripts/build_story.py"},
   "kpis": {
     "forest": {"value": 18.4, "unit": "pts", "verdict": "better", "years": [1990, 2022],
-               "from": 28.8, "to": 47.2, "strip": [{"c": "VNM", "name": "Viet Nam", "v": 18.4}],
-               "place": "largest gain of 8"}
+               "from": 28.8, "to": 47.2, "place": "biggest gain of the 8"}
   },
   "keys": {"forest_change": 18.4, "renewable_elec_rank": 4},
   "sources": {"eria_biomass_1990": "ERIA (2019), Chapter 15 ..."}
@@ -218,10 +217,13 @@ cards from `kpis`.
   `.kpi-badge` shows `verdict`, `.kpi-detail` shows `years`: two items are a range
   (`1990–2022`), one item is a single year (`protected`: `2023`).
   `from` and `to` (changes) are Viet Nam's start and end values, shown as `28.8% → 47.2%`;
-  `median` (levels) is the regional median of that year. `strip` lists every country on
-  the same measure (`{c, name, v}`; for a change, `v` is the country's own change, and
-  `from` is set when the country starts later, e.g. Cambodia's renewable energy from
-  1995). `place` is Viet Nam's place in the strip in words (`largest gain of 8`).
+  `median` (levels) is the regional median of that year. `place` is Viet Nam's place
+  among the 8 countries in words (`biggest gain of the 8`); for a change, each country's
+  own change is compared, from its first year with data (Cambodia's renewable energy
+  starts in 1995).
+- Words and counts for the scroll steps: `*_place` (as above), `renewable_elec_rank_ord`
+  (`4th`), `protected_top_name`, `protected_top_val` (the country protecting the most)
+  and `protected_top_times` (its share divided by Viet Nam's, rounded half-up).
 - `keys`: numbers are plain JSON numbers, already rounded. Changes and gaps
   (`*_change`, `*_gap_*`) and `kpis.*.value` are signed: a negative value already
   carries its minus sign, and `story.js` adds `+` in front of a positive change or gap
