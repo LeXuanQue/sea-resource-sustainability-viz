@@ -334,7 +334,7 @@ def build(raw, selected, accessed_date):
             }
 
         snapshot[ind_id] = {
-            "latestYear": pick_latest_year(years_block, years),
+            "latestYear": check_last_year(ind_id, pick_latest_year(years_block, years), years),
             "years": years_block,
         }
 
@@ -358,6 +358,18 @@ def build(raw, selected, accessed_date):
         "rows": rows,
     }
     return values, snapshot, coverage
+
+
+def check_last_year(ind_id, latest, years):
+    """Stop the build when an indicator's configured last year has fewer than 6 of 8
+    countries reporting (proposal section 4). Such a year would add a lone country at the
+    end of every chart and a slider year where the ranking is mostly "no data"; end the
+    indicator's "years" in indicators.py at the latest year that reaches 6 of 8 instead."""
+    if latest != years[-1]:
+        raise SystemExit(f"{ind_id}: last year {years[-1]} has fewer than "
+                         f"{CFG.MIN_COUNTRIES_FOR_LATEST_YEAR} of 8 countries; "
+                         f"set its years in indicators.py to end at {latest}")
+    return latest
 
 
 def pick_latest_year(years_block, years):

@@ -111,14 +111,14 @@ INDICATORS = [
         "name": "Energy intensity of primary energy",
         "group": "energy", "unit": "MJ per $2017 PPP GDP",
         "direction": "lower", "verdict": {"rel": 0.03, "floor": 0},
-        "decimals": 1, "years": [2000, 2022],
+        "decimals": 1, "years": [2000, 2021],
     },
     {
         "id": "renewable_energy", "code": "EG.FEC.RNEW.ZS",
         "name": "Renewable energy consumption",
         "group": "energy", "unit": "% of final energy",
         "direction": "higher", "verdict": {"rel": 0.03, "floor": 1},
-        "decimals": 1, "years": [1990, 2022],
+        "decimals": 1, "years": [1990, 2021],
     },
     {
         "id": "renewable_electricity", "code": "EG.ELC.RNEW.ZS",

@@ -72,7 +72,8 @@ function drawLineChart(svgEl, data, options = {}) {
     const ind = data.indicator;
     const selected = options.selected ?? data.country;
     // endLabels (story charts): more room on the right for the labels, and above for the unit.
-    const margin = { top: options.endLabels ? 48 : 28, right: options.endLabels ? 170 : 24, bottom: 40, left: 64 };
+    // top: room for the unit above the top tick label
+    const margin = { top: 48, right: options.endLabels ? 170 : 24, bottom: 40, left: 64 };
 
     // Previous drawing (chart-utils.js, transitions): its scales and the class of each
     // country's line, so lines move and recolour from where they were instead of jumping.
@@ -111,7 +112,7 @@ function drawLineChart(svgEl, data, options = {}) {
         sc => d3.axisBottom(sc).tickValues(sc.ticks(8).filter(Number.isInteger)).tickFormat(d3.format("d")),
         prev ? prev.x : null, x, ms);
     chartAxisFrom(chart.append("g").attr("class", "axis"),
-        sc => d3.axisLeft(sc).ticks(5).tickFormat(v => formatNumber(v, sc === y || sameIndicator ? ind : prev.ind)),
+        sc => d3.axisLeft(sc).ticks(5).tickFormat(v => formatNumber(v, sc === y || sameIndicator ? ind : prev.ind, "kpi")),   // "2.5M" like the cards
         prev ? prev.y : null, y, ms);
     chart.append("text").attr("class", "axis-title")
         .attr("x", -margin.left + 8).attr("y", -margin.top + 18)

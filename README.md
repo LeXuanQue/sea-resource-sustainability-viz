@@ -71,8 +71,8 @@ World Bank Sovereign ESG Data Framework, downloaded once as a CSV (access date i
 | Natural resources | Natural resources depletion | NY.ADJ.DRES.GN.ZS | % of GNI | 1990–2021 |
 | Natural resources | Net forest depletion | NY.ADJ.DFOR.GN.ZS | % of GNI | 1990–2021 |
 | Natural resources | Annual freshwater withdrawals | ER.H2O.FWTL.ZS | % of internal resources | 1990–2021 |
-| Energy | Energy intensity of primary energy | EG.EGY.PRIM.PP.KD | MJ per $2017 PPP GDP | 2000–2022 |
-| Energy | Renewable energy consumption | EG.FEC.RNEW.ZS | % of final energy | 1990–2022 |
+| Energy | Energy intensity of primary energy | EG.EGY.PRIM.PP.KD | MJ per $2017 PPP GDP | 2000–2021 |
+| Energy | Renewable energy consumption | EG.FEC.RNEW.ZS | % of final energy | 1990–2021 |
 | Energy | Renewable electricity output | EG.ELC.RNEW.ZS | % of electricity | 1990–2021 |
 | Energy | Energy use per person | EG.USE.PCAP.KG.OE | kg of oil equivalent | 1990–2022 |
 | Energy | Fossil fuel energy consumption | EG.USE.COMM.FO.ZS | % of total energy | 1990–2022 |

@@ -21,12 +21,16 @@
 const CARD_VN_CODE = "VNM";
 const CARD_REP_FADE_MAX = 0.5;   // fade repeated values only when repShare <= 0.5 (data/README.md)
 
-// Same wording as the bar chart tooltip, plus a glyph so the verdict never relies on color.
+// Short verdict words with a glyph, so the verdict never relies on color; the subtitle above
+// the cards says they are against the regional median.
 const CARD_VERDICT = {
-    better: { glyph: "▲", label: "Better than median" },
-    worse: { glyph: "▼", label: "Worse than median" },
-    level: { glyph: "●", label: "Level with median" }
+    better: { glyph: "▲", label: "Better" },
+    worse: { glyph: "▼", label: "Worse" },
+    level: { glyph: "●", label: "Level" }
 };
+
+// Marks a value that repeats for 3+ years; explained once in the subtitle above the cards.
+const CARD_REP_MARK = "○";
 
 /** Build one element with a class and optional text. */
 function cardEl(tag, className, text) {
@@ -36,26 +40,19 @@ function cardEl(tag, className, text) {
     return el;
 }
 
-/** "Rank 4 of 8", or the reason there is no rank. */
+/** "#4 of 8", or the reason there is no rank. */
 function cardRankText(card) {
     if (card.v === null) return "";
     if (card.indicator.direction === "none") return "Not ranked";
-    if (card.rank === null) {
-        return `Only ${card.n} ${card.n === 1 ? "country" : "countries"} reporting, not enough to rank`;
-    }
-    return `Rank ${card.rank} of ${card.n}`;
+    if (card.rank === null) return `Too few countries (${card.n}) to rank`;
+    return `#${card.rank} of ${card.n}`;
 }
 
-/** "+1.6 vs median 45.5", or "" when no median exists (fewer than 3 countries). */
-function cardGapText(card) {
-    if (card.v === null || card.gap === null || card.median === null) return "";
-    const ind = card.indicator;
-    const sign = Number(card.gap.toFixed(ind.decimals)) === 0 ? "" : "+";
-    const gap = d3.format(`${sign},.${ind.decimals}f`)(card.gap).replace("-", "−");
-    return `${gap} vs median ${formatNumber(card.median, ind)}`;
-}
-
-function buildCountryCard(card, countryCode, onSelect) {
+/**
+ * One compact card: name; value (○ when it repeats); unit, with the year only when it is
+ * not the year picked on the slider; verdict and rank on one line.
+ */
+function buildCountryCard(card, countryCode, onSelect, sliderYear) {
     const ind = card.indicator;
     const hasValue = card.v !== null;
 
@@ -75,22 +72,26 @@ function buildCountryCard(card, countryCode, onSelect) {
         if (card.rep && typeof ind.repShare === "number" && ind.repShare <= CARD_REP_FADE_MAX) {
             value.classList.add("is-rep");
         }
+        if (card.rep) {
+            const mark = cardEl("span", "country-card-repmark", ` ${CARD_REP_MARK}`);
+            mark.setAttribute("aria-label", "same value reported for 3 or more years");
+            value.appendChild(mark);
+        }
         btn.appendChild(value);
-        btn.appendChild(cardEl("span", "country-card-unit", `${ind.unit}, ${card.year}`));
+        btn.appendChild(cardEl("span", "country-card-unit",
+            card.year !== sliderYear ? `${ind.unit}, ${card.year}` : ind.unit));
 
+        const line = cardEl("span", "country-card-status");
         const verdict = card.verdict && CARD_VERDICT[card.verdict];
         if (verdict) {
             const tag = cardEl("span", "country-card-verdict");
             tag.dataset.verdict = card.verdict;
             tag.appendChild(cardEl("span", "country-card-glyph", verdict.glyph));
             tag.appendChild(document.createTextNode(verdict.label));
-            btn.appendChild(tag);
+            line.appendChild(tag);
         }
-
-        btn.appendChild(cardEl("span", "country-card-rank", cardRankText(card)));
-        const gap = cardGapText(card);
-        if (gap) btn.appendChild(cardEl("span", "country-card-gap", gap));
-        if (card.rep) btn.appendChild(cardEl("span", "country-card-rep", "Value repeated for 3+ years"));
+        line.appendChild(cardEl("span", "country-card-rank", cardRankText(card)));
+        btn.appendChild(line);
     } else {
         btn.appendChild(cardEl("span", "country-card-value", "no data"));
         btn.appendChild(cardEl("span", "country-card-unit",
@@ -115,6 +116,6 @@ function drawCountryCards(lists, data, options) {
 
     data.cards.forEach(card => {
         const list = card.group === "resource" ? lists.resource : lists.energy;
-        list.appendChild(buildCountryCard(card, data.country.code, onSelect));
+        list.appendChild(buildCountryCard(card, data.country.code, onSelect, data.year));
     });
 }

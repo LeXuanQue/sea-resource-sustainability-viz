@@ -8033,17 +8033,6 @@
       "gap": -0.1
      }
     }
-   },
-   "2022": {
-    "median": 4.5,
-    "n": 1,
-    "countries": {
-     "LAO": {
-      "rank": null,
-      "verdict": null,
-      "gap": null
-     }
-    }
    }
   }
  },
@@ -9494,17 +9483,6 @@
       "rank": 1,
       "verdict": "better",
       "gap": 36.8
-     }
-    }
-   },
-   "2022": {
-    "median": 49.2,
-    "n": 1,
-    "countries": {
-     "LAO": {
-      "rank": null,
-      "verdict": null,
-      "gap": null
      }
     }
    }

@@ -39,14 +39,14 @@ number here means changing it in **both** files.
 
 | id | World Bank code | group | unit | direction | level | decimals | years | repShare |
 |---|---|---|---|---|---|---|---|---|
-| `forest_area` | AG.LND.FRST.ZS | resource | % of land area | higher | max(3%, 1) | 1 | 1990-2022 | 0.0 |
+| `forest_area` | AG.LND.FRST.ZS | resource | % of land area | higher | max(3%, 1) | 1 | 1990-2021 | 0.0 |
 | `tree_cover_loss` | AG.LND.FRLS.HA | resource | hectares | **none** | — | 0 | 2002-2021 | 0.0 |
 | `protected_areas` | ER.PTD.TOTL.ZS | resource | % of territory | higher | max(3%, 1) | 1 | 2013-**2023** | **0.852** |
 | `resource_depletion` | NY.ADJ.DRES.GN.ZS | resource | % of GNI | lower | **max(3%, 0.5)** | 2 | 1990-2021 | 0.0 |
 | `net_forest_depletion` | NY.ADJ.DFOR.GN.ZS | resource | % of GNI | lower | **max(3%, 0.5)** | 2 | 1990-2021 | 0.0 |
 | `freshwater_withdrawals` | ER.H2O.FWTL.ZS | resource | % of internal resources | lower | max(3%, 1) | 1 | 1990-2021 | **0.438** |
-| `energy_intensity` | EG.EGY.PRIM.PP.KD | energy | MJ per $2017 PPP GDP | lower | **3%** | 1 | 2000-2022 | 0.0 |
-| `renewable_energy` | EG.FEC.RNEW.ZS | energy | % of final energy | higher | max(3%, 1) | 1 | 1990-2022 | 0.0 |
+| `energy_intensity` | EG.EGY.PRIM.PP.KD | energy | MJ per $2017 PPP GDP | lower | **3%** | 1 | 2000-2021 | 0.0 |
+| `renewable_energy` | EG.FEC.RNEW.ZS | energy | % of final energy | higher | max(3%, 1) | 1 | 1990-2021 | 0.0 |
 | `renewable_electricity` | EG.ELC.RNEW.ZS | energy | % of electricity | higher | max(3%, 1) | 1 | 1990-2021 | 0.0 |
 | `energy_use_per_person` | EG.USE.PCAP.KG.OE | energy | kg of oil equivalent | **none** | — | 0 | 1990-2022 | 0.0 |
 | `fossil_fuel` | EG.USE.COMM.FO.ZS | energy | % of total energy | lower | max(3%, 1) | 1 | 1990-2022 | 0.0 |
@@ -77,7 +77,7 @@ on its own lines, and **each `{c,i,y,v,rep}` item takes exactly one line**.
 `snapshot.json` and `coverage.json` use `indent=1`.
 
 Why not minify to a single line: `git diff` would only show "1 line changed" and
-nobody could review the data. Why `rows` does not use `indent`: 2,776 items
+nobody could review the data. Why `rows` does not use `indent`: 2,760 items
 x 7 lines = over 19,000 lines, also unreadable.
 
 Key order and row order are **fixed** (`meta`, `countries`, `indicators`,
