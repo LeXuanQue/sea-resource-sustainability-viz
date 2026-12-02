@@ -27,6 +27,7 @@
   --color-border: #e2e2dd;
 
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
   --radius: 8px;
   --gap: 16px;
   --page-width: 1100px;
@@ -391,7 +392,7 @@ svg.chart {
   fill: var(--color-nodata);
   /* halo so the median line does not cut through the words */
   paint-order: stroke;
-  stroke: var(--color-surface);
+  stroke: var(--color-band);        /* the panel colour behind the chart */
   stroke-width: 4px;
   stroke-linejoin: round;
 }
@@ -656,7 +657,35 @@ svg.chart {
 .scrolly-stage .story-figure { width: 100%; }
 
 .scrolly-text { min-width: 0; padding-right: 8px; }
-.scrolly-text .story-heading { font-size: 1.375rem; }
+/* Two-line heading: topic in bold sans, the claim in italic serif underneath */
+.scrolly-text .story-heading { font-size: 1.5rem; line-height: 1.2; }
+.scrolly-text .story-heading em {
+  display: block;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-muted);
+}
+
+/* The chart sits on a soft panel, like a figure on a page */
+.scrolly-stage .story-figure {
+  background: var(--color-band);
+  border-radius: 6px;
+  padding: 24px 24px 12px;
+}
+
+/* One big number per step, the sentence underneath explains it */
+.step-figure {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 2rem + 3vw, 4.75rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
+}
+.step-figure.is-vn { color: var(--color-vn); }
+.step-figure.is-median { text-decoration: underline 6px var(--color-median); text-underline-offset: 10px; }
 
 .scrolly-track {
   position: relative;
@@ -687,7 +716,20 @@ svg.chart {
   transition: opacity 0.6s ease, visibility 0s;
 }
 
-.scrolly .step .story-text { margin: 0; font-size: 1.375rem; line-height: 1.5; }
+.scrolly .step .story-text { margin: 0; font-size: 1.25rem; line-height: 1.5; }
+
+/* Lines only, no point markers: the dots stay as invisible hover targets */
+.scrolly svg .dot { opacity: 0 !important; }
+.scrolly svg .line:not(.line-vn) { stroke-width: 1.5px; }
+.scrolly svg .line-vn { stroke-width: 4px; }
+
+/* Viet Nam's line draws itself from 1990 to 2022 at step 2 */
+.scrolly svg .line-vn {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.6s cubic-bezier(.4, 0, .2, 1);
+}
+.scrolly:not([data-step="1"]) svg .line-vn { stroke-dashoffset: 0; }
 
 /* Progress dots: how far through the story the reader is */
 .scrolly-progress {           /* above the heading, in place of a decorative rule */
@@ -744,6 +786,9 @@ svg.chart {
 .scrolly[data-step="4"] svg .scrolly-mark[data-show~="4"],
 .scrolly[data-step="5"] svg .scrolly-mark[data-show~="5"] { opacity: 1; }
 
+/* Viet Nam's 2022 mark waits until the line has reached it */
+.scrolly[data-step="2"] svg .scrolly-mark[data-show="2"] { transition-delay: 1.2s; }
+
 .scrolly-mark circle { fill: var(--color-surface); stroke-width: 3px; }
 .scrolly-mark text { font-family: var(--font-body); font-size: 22px; font-weight: 700; }
 .scrolly-vn circle { stroke: var(--color-vn); }
@@ -758,14 +803,14 @@ svg.chart {
 .end-label text,
 .story-chart .axis-title {
   paint-order: stroke;
-  stroke: var(--color-surface);
+  stroke: var(--color-band);        /* the panel colour behind the chart */
   stroke-width: 6px;
   stroke-linejoin: round;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .scrolly-steps .step,
-  .scrolly svg * { transition: none; }
+  .scrolly svg * { transition: none !important; }
 }
 
 /* Labels written at the end of the story lines (drawLineChart endLabels) */
@@ -857,6 +902,8 @@ svg.chart {
   }
 
   .scrolly .step .story-text { font-size: 1.0625rem; }
+  .step-figure { font-size: 2.5rem; }
+  .scrolly-stage .story-figure { padding: 12px 8px 4px; }
 
   .story-body { order: -1; }
 }

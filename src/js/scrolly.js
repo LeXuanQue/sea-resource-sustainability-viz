@@ -57,7 +57,7 @@ function watchSteps(article) {
 
 /**
  * Block 1, forest area. Steps:
- *   1 Viet Nam alone, 1990 value   2 Viet Nam in 2022   3 the other countries
+ *   1 Viet Nam alone, 1990 value   2 Viet Nam's line draws to 2022   3 the other countries
  *   4 the median, 1990 value       5 the years Viet Nam caught up and passed the median
  */
 function initForestScrolly(article, drawn, lineData, keys) {
@@ -71,6 +71,9 @@ function initForestScrolly(article, drawn, lineData, keys) {
     const vn2022 = at(vn, 2022);
     const med1990 = at(lineData.median, 1990);
     const unit = "%";
+
+    // pathLength=1 lets style.css draw the line in with a dash offset from 1 to 0
+    chart.selectAll(".line-vn").attr("pathLength", 1);
 
     if (vn1990) scrollyPoint(chart, x, y, vn1990, `${formatNumber(vn1990.v, lineData.indicator)}${unit} in 1990`, "scrolly-vn", "1 2", "start", true);
     if (vn2022) scrollyPoint(chart, x, y, vn2022, `${formatNumber(vn2022.v, lineData.indicator)}${unit} in 2022`, "scrolly-vn", "2", "end");
