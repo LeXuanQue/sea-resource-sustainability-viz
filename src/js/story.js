@@ -136,7 +136,7 @@ function drawStoryCharts(storyKeys) {
                 ? { year: storyKeys.forest_cross_year, label: `above from ${storyKeys.forest_cross_year}`, show: "5" } : null
         }],
         ["#story-renewable-chart", "renewable_energy", {
-            marks: [[1990, "vn", "1 2", "below"], [2021, "vn", "2", "end-below"]]
+            marks: [[1990, "vn", "1 2", "below"]]   // 2021 is named by the end label already
         }]
     ];
     lineCharts.forEach(([sel, indicator, plan]) => {
