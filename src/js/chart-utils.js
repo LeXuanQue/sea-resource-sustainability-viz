@@ -186,5 +186,7 @@ function chartAxisFrom(g, makeAxis, prevScale, scale, ms) {
         g.transition().duration(ms).ease(d3.easeCubicOut).call(makeAxis(scale));
     } else {
         g.call(makeAxis(scale));
+        // No comparable previous scale (first drawing, or another indicator): fade in place
+        if (ms > 0) g.attr("opacity", 0).transition().duration(ms).attr("opacity", 1);
     }
 }
