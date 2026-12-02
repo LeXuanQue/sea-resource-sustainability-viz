@@ -21,7 +21,8 @@ const REQUIRED_IDS = [
     "indicator-select", "year-slider", "year-label", "country-select",
     "chart-title", "chart-note", "chart-region", "chart-trend",
     "tooltip", "btn-back", "source-note",
-    "country-title", "country-subtitle", "country-cards-resource", "country-cards-energy"
+    "country-title", "country-subtitle", "country-cards-resource", "country-cards-energy",
+    "country-note", "hero-kpis", "story"
 ];
 
 /** Fail with a clear message if index.html is missing a contract element. */
@@ -44,6 +45,13 @@ async function main() {
     bindControls();
     subscribe(render);
     render(state);
+
+    // The story section (M10) uses a fixed state, so it is drawn once, not on every change.
+    if (typeof renderStory === "function") {
+        renderStory(appData);
+    } else {
+        console.warn("renderStory is not loaded (story.js).");
+    }
 
     fillSourceNote(appData.values.meta);
 }
