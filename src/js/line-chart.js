@@ -8,7 +8,8 @@
 //   median: [{y, v, n}],             // v is null when n < 3
 //   fadeRep, repShare                // fade repeated values only if repShare <= 0.5
 // }
-// options = { selected }             // selected country code
+// options = { selected, note }       // selected country code; note: false leaves #chart-trend-note alone
+//                                    // (the story charts pass note: false, see story.js)
 //
 // Requires d3 v7, chart-utils.js and state.js (DEFAULT_COUNTRY, countryByCode).
 
@@ -69,7 +70,7 @@ function drawLineChart(svgEl, data, options = {}) {
     const { chart, boundedWidth: w, boundedHeight: h } =
         createChartFrame(svgEl, 800, 420, margin);
 
-    lcNote(data);
+    if (options.note !== false) lcNote(data);
 
     // Y domain is fixed over all countries and all years, so it does not change with the selection.
     const values = [];

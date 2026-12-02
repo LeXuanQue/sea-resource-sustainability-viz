@@ -3,18 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Resource and Energy Sustainability: Vietnam vs. Southeast Asia</title>
-  <meta name="description" content="Compare Vietnam with 7 Southeast Asian countries on 12 resource and energy indicators from World Bank ESG data.">
+  <title>SEA Resource &amp; Energy Sustainability: Viet Nam's 30-Year Trajectory</title>
+  <meta name="description" content="Compare Viet Nam with 7 Southeast Asian countries on 12 resource and energy indicators from World Bank ESG data.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="site-header">
-    <p class="eyebrow">Vietnam and 7 Southeast Asian countries · 12 indicators</p>
-    <h1 id="page-title">Resource and Energy Sustainability: Vietnam vs. Southeast Asia</h1>
-    <p id="page-question" class="question">Where does Vietnam stand compared with the region, and is the trend going up or down?</p>
+    <p class="eyebrow">Viet Nam and 7 Southeast Asian countries · 12 indicators</p>
+    <h1 id="page-title">SEA Resource &amp; Energy Sustainability: Viet Nam's 30-Year Trajectory</h1>
+    <p id="page-question" class="question">How has Viet Nam's resource and energy sustainability evolved compared to Southeast Asian peers from 1990 to 2023?</p>
+    <p id="hero-answer" class="hero-answer">Viet Nam has regrown its forests past the regional median, but its renewable energy share fell as households left traditional biomass.</p>
+
+    <!-- M10 KPI cards. story.js fills .kpi-value, .kpi-badge and .kpi-detail from story.json.kpis;
+         .kpi-label is fixed text. -->
+    <ul id="hero-kpis" class="kpis" aria-label="Headline numbers">
+      <li id="kpi-forest" class="kpi">
+        <span class="kpi-label">Forest area change</span>
+        <span class="kpi-value"></span>
+        <span class="kpi-badge"></span>
+        <span class="kpi-detail"></span>
+      </li>
+      <li id="kpi-renewable" class="kpi">
+        <span class="kpi-label">Renewable energy change</span>
+        <span class="kpi-value"></span>
+        <span class="kpi-badge"></span>
+        <span class="kpi-detail"></span>
+      </li>
+      <li id="kpi-protected" class="kpi">
+        <span class="kpi-label">Protected areas share</span>
+        <span class="kpi-value"></span>
+        <span class="kpi-badge"></span>
+        <span class="kpi-detail"></span>
+      </li>
+    </ul>
   </header>
 
   <main>
+    <!-- M10 story blocks: readable without interaction. Every number is a span[data-key]
+         that story.js fills from data/story.json.keys; no number is typed here. -->
+    <section id="story" class="story" aria-label="Three stories">
+      <article id="story-forest" class="story-block">
+        <h2 class="story-heading">Forest Area: Viet Nam's Remarkable Reforestation Surpasses Regional Median</h2>
+        <p class="story-text">Between 1990 and 2022, Viet Nam's forest cover rose from <span data-key="forest_val_1990"></span>% to <span data-key="forest_val_2022"></span>% of land area, a change of <span data-key="forest_change"></span> percentage points. It is the only one of the 8 countries with such a sustained recovery. Starting far below the 1990 regional median of <span data-key="forest_median_1990"></span>%, Viet Nam crossed above the 2022 median of <span data-key="forest_median_2022"></span>%, earning a verdict of <span data-key="forest_verdict"></span>.</p>
+        <svg id="story-forest-chart" class="chart story-chart" viewBox="0 0 800 420" role="img" aria-label="Forest area of the 8 countries, 1990 to 2022, with the regional median"></svg>
+        <p class="story-source">Source: World Bank Sovereign ESG Data.</p>
+      </article>
+
+      <article id="story-renewable" class="story-block">
+        <h2 class="story-heading">Renewable Energy: The Structural Transition From Biomass to Modern Power</h2>
+        <p class="story-text">Viet Nam's renewable energy share fell from <span data-key="renewable_val_1990"></span>% in 1990 to <span data-key="renewable_val_2021"></span>% of final energy in 2021, a change of <span data-key="renewable_change"></span> percentage points. According to ERIA, most of this fall came as households moved from traditional biomass, such as firewood and crop residues, to electricity and modern fuels: traditional biomass supplied <span data-key="eria_biomass_1990"></span>% of final energy in 1990 and <span data-key="eria_biomass_2019"></span>% in 2019. Since 2010 Viet Nam has moved with the regional trend, with a gap to the median of <span data-key="renewable_gap_2010"></span> points in 2010 and <span data-key="renewable_gap_2021"></span> in 2021 (verdict: <span data-key="renewable_verdict"></span>). Clean power tells a different story: renewables supplied <span data-key="renewable_elec_val"></span>% of Viet Nam's electricity in 2021, rank #<span data-key="renewable_elec_rank"></span> in the region, with a verdict of <span data-key="renewable_elec_verdict"></span>.</p>
+        <svg id="story-renewable-chart" class="chart story-chart" viewBox="0 0 800 420" role="img" aria-label="Renewable energy share of the 8 countries, 1990 to 2021, with the regional median"></svg>
+        <p class="story-source">Sources: World Bank Sovereign ESG Data (renewable energy consumption, % of final energy); Economic Research Institute for ASEAN and East Asia (ERIA, 2019), Chapter 15 "<a href="https://www.eria.org/uploads/19_ch_15-Sustainable-Energy-Supply.pdf" rel="noopener">Sustainable Energy Supply</a>".</p>
+      </article>
+
+      <article id="story-protected" class="story-block">
+        <h2 class="story-heading">Protected Areas: Conservation Gap Remains Viet Nam's Primary Vulnerability</h2>
+        <p class="story-text">In 2023, protected areas covered <span data-key="protected_val_2023"></span>% of Viet Nam's territory, rank #<span data-key="protected_rank"></span>, the lowest of the 8 countries. The regional median was <span data-key="protected_median_2023"></span>%, a gap of <span data-key="protected_gap_2023"></span> points (verdict: <span data-key="protected_verdict"></span>), and Viet Nam's share has barely changed since 2013.</p>
+        <svg id="story-protected-chart" class="chart story-chart" viewBox="0 0 800 420" role="img" aria-label="Protected areas of the 8 countries in 2023, ranked, with the regional median"></svg>
+        <p class="story-source">Source: World Bank Sovereign ESG Data.</p>
+      </article>
+    </section>
+
+    <h2 id="explore-title" class="explore-title">Now explore the rest yourself</h2>
     <!-- Control area. Hoàng Quân fills the options and wires these to the shared state. -->
     <section id="controls" class="controls" aria-label="Controls">
       <div class="control control-indicator">
@@ -89,6 +139,9 @@
 
       <h3 id="country-group-energy-title" class="cards-group-title">Energy</h3>
       <ul id="country-cards-energy" class="cards" aria-labelledby="country-group-energy-title"></ul>
+
+      <!-- Level threshold sentence; numbers come from data/story.json.keys via story.js. -->
+      <p id="country-note" class="chart-note">Verdicts (better, worse, level) compare the country to the regional median (Viet Nam included). A country is level when its gap to the median is within <span data-key="threshold_pct"></span>% of the median or <span data-key="threshold_floor_pct"></span> point for % shares (<span data-key="threshold_floor_gni"></span> for % of GNI), whichever is larger. Energy intensity uses a <span data-key="energy_intensity_pct"></span>% relative threshold with no floor.</p>
     </section>
   </main>
 
@@ -97,6 +150,7 @@
       Data source: <a href="https://databank.worldbank.org/source/environment-social-and-governance-(esg)-data" rel="noopener">World Bank Sovereign ESG Data</a><span id="data-accessed-wrap" hidden>, accessed <time id="data-accessed"></time></span>.
       <!-- #data-accessed is filled from meta.accessed in data/values.json, never typed by hand. -->
     </p>
+    <p>Story block 2 also uses ERIA (2019), Chapter 15 "<a href="https://www.eria.org/uploads/19_ch_15-Sustainable-Energy-Supply.pdf" rel="noopener">Sustainable Energy Supply</a>".</p>
     <p>A missing year or country is shown as "no data", never as zero.</p>
   </footer>
 
@@ -111,6 +165,7 @@
   <script src="js/bar-chart.js"></script>
   <script src="js/line-chart.js"></script>
   <script src="js/country-cards.js"></script>
+  <script src="js/story.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

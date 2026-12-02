@@ -155,9 +155,10 @@ function drawBarChart(svgEl, data, options = {}) {
         .attr("class", "bar-row")
         .attr("data-code", d => d.code)
         .attr("transform", d => `translate(0, ${y(d.code)})`)
-        .attr("role", "button")
-        .attr("tabindex", 0)
-        .attr("aria-pressed", d => String(d.code === selected))
+        // Rows are buttons only when the chart can be clicked (the story chart has no onSelect).
+        .attr("role", onSelect ? "button" : null)
+        .attr("tabindex", onSelect ? 0 : null)
+        .attr("aria-pressed", d => onSelect ? String(d.code === selected) : null)
         .attr("aria-label", d => barAriaLabel(d, data));
 
     // Click target for the whole row (name, bar and value), also in the gaps between rows.

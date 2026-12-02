@@ -4,8 +4,10 @@
 const DATA_DIR = "../data/";
 
 /**
- * Loads values, snapshot, and coverage data once at page load.
- * @returns {Promise<Object|null>} {values, snapshot, coverage}, or null on error.
+ * Loads values, snapshot, coverage and story data once at page load.
+ * story.json only feeds the story section (M10): if it fails to load, the explore
+ * section still works and story is null.
+ * @returns {Promise<Object|null>} {values, snapshot, coverage, story}, or null on error.
  */
 async function loadData() {
     try {
@@ -14,7 +16,11 @@ async function loadData() {
             d3.json(DATA_DIR + "snapshot.json"),
             d3.json(DATA_DIR + "coverage.json")
         ]);
-        return { values, snapshot, coverage };
+        const story = await d3.json(DATA_DIR + "story.json").catch(error => {
+            console.error("Error loading story.json:", error);
+            return null;
+        });
+        return { values, snapshot, coverage, story };
     } catch (error) {
         // Developer details go to the console only.
         console.error("Error loading data:", error);
