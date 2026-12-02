@@ -641,6 +641,93 @@ svg.chart {
 
 .story-source a { color: inherit; }
 
+/* ---------- Scroll story (src/js/scrolly.js) ----------
+   The chart stays on screen (sticky) while the steps scroll past. The article's data-step
+   says which step is in the middle of the window; the rules below show one more layer of
+   the chart at each step. data-step="all" (no IntersectionObserver) shows everything. */
+.story-block.scrolly {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.scrolly-graphic {           /* full window height, chart centred: it sits level with the active step */
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 100vh;
+}
+
+.scrolly-graphic .story-figure { width: 100%; }
+
+.scrolly-steps { padding-bottom: 20vh; }
+
+.scrolly .step {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 70vh;
+  opacity: 0.25;
+  transition: opacity 0.4s;
+}
+
+.scrolly .step.is-active,
+.scrolly[data-step="all"] .step { opacity: 1; }
+
+.scrolly .step .story-text { font-size: 1.25rem; line-height: 1.55; }
+
+/* Chart layers, hidden until their step */
+.scrolly svg .line:not(.line-vn):not(.line-selected),
+.scrolly svg .dot:not(.dot-vn),
+.scrolly svg .median-line,
+.scrolly svg .end-label,
+.scrolly svg .scrolly-mark {
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+
+/* Step 3: the other countries; Viet Nam's end label */
+.scrolly:is([data-step="3"], [data-step="4"], [data-step="5"], [data-step="all"]) svg .line:not(.line-vn):not(.line-selected),
+.scrolly:is([data-step="3"], [data-step="4"], [data-step="5"], [data-step="all"]) svg .dot:not(.dot-vn):not(.median-dot),
+.scrolly:is([data-step="3"], [data-step="4"], [data-step="5"], [data-step="all"]) svg .end-label-vn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Step 4: the regional median */
+.scrolly:is([data-step="4"], [data-step="5"], [data-step="all"]) svg .median-line,
+.scrolly:is([data-step="4"], [data-step="5"], [data-step="all"]) svg .median-dot {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Step 5: the median's end label */
+.scrolly:is([data-step="5"], [data-step="all"]) svg .end-label-median { opacity: 1; }
+
+/* Step marks: shown only in the steps listed in their data-show */
+.scrolly[data-step="1"] svg .scrolly-mark[data-show~="1"],
+.scrolly[data-step="2"] svg .scrolly-mark[data-show~="2"],
+.scrolly[data-step="3"] svg .scrolly-mark[data-show~="3"],
+.scrolly[data-step="4"] svg .scrolly-mark[data-show~="4"],
+.scrolly[data-step="5"] svg .scrolly-mark[data-show~="5"] { opacity: 1; }
+
+.scrolly-mark circle { fill: var(--color-surface); stroke-width: 3px; }
+.scrolly-mark text { font-family: var(--font-body); font-size: 22px; font-weight: 700; }
+.scrolly-vn circle { stroke: var(--color-vn); }
+.scrolly-vn text { fill: var(--color-vn); }
+.scrolly-median circle { stroke: var(--color-median); }
+.scrolly-median text { fill: var(--color-text); }
+.scrolly-year line { stroke: var(--color-text); stroke-width: 1.5px; stroke-dasharray: 3 4; }
+.scrolly-year text { fill: var(--color-text); font-size: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scrolly .step,
+  .scrolly svg * { transition: none; }
+}
+
 /* Labels written at the end of the story lines (drawLineChart endLabels) */
 .end-label text { font-family: var(--font-body); font-size: 18px; }
 .end-label-name { font-weight: 700; }
@@ -715,10 +802,22 @@ svg.chart {
     gap: 24px;
   }
 
-  .story-block {
+  .story-block,
+  .story-block.scrolly {
     grid-template-columns: 1fr;
     gap: 16px;
   }
+
+  /* Phone: the chart sticks at the top, the steps scroll underneath it */
+  .scrolly-graphic {
+    top: 0;
+    height: auto;
+    z-index: 1;
+    padding: 8px 0;
+    background: var(--color-bg);
+  }
+
+  .scrolly .step { min-height: 60vh; }
 
   .story-body { order: -1; }
 }

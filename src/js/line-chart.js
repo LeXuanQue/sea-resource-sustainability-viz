@@ -14,6 +14,8 @@
 //   endLabels: true writes the name and last value of Viet Nam, the selected country and the
 //              median at the end of their lines, instead of relying on the legend (story charts)
 //
+// Returns { chart, x, y } (the plot group and its scales), or null when there is no data.
+//
 // Requires d3 v7, chart-utils.js and state.js (DEFAULT_COUNTRY, countryByCode).
 
 /** Display name of a country code. */
@@ -87,7 +89,7 @@ function drawLineChart(svgEl, data, options = {}) {
     if (values.length === 0) {
         chart.append("text").attr("x", w / 2).attr("y", h / 2)
             .attr("text-anchor", "middle").text("no data");
-        return;
+        return null;
     }
 
     const x = d3.scaleLinear().domain(ind.years).range([0, w]);
@@ -161,6 +163,9 @@ function drawLineChart(svgEl, data, options = {}) {
         labelled.push(["median", "end-label-median", "Regional median", data.median]);
         lcEndLabels(chart, labelled, x, y, ind);
     }
+
+    // The scroll story (scrolly.js) adds its own marks on top, on the same scales.
+    return { chart, x, y };
 }
 
 /** "47.2%" for % units (the full unit is above the y axis), else the number alone. */

@@ -229,6 +229,8 @@ cards from `kpis`.
 | `forest_change` | 2022 minus 1990, percentage points |
 | `forest_median_1990`, `forest_median_2022` | Regional median in that year |
 | `forest_verdict` | Viet Nam verdict in 2022 |
+| `forest_level_year` | First year from which Viet Nam stays level or better than the median through 2022 |
+| `forest_cross_year` | First year from which Viet Nam stays above the median (gap > 0) through 2022 |
 | `renewable_val_1990`, `renewable_val_2021` | Viet Nam renewable energy, % of final energy |
 | `renewable_change` | 2021 minus 1990, percentage points |
 | `renewable_gap_2010`, `renewable_gap_2021` | Gap to the regional median in that year |

@@ -40,6 +40,8 @@
     "forest_median_1990": 61.2,
     "forest_median_2022": 45.6,
     "forest_verdict": "better",
+    "forest_level_year": 2017,
+    "forest_cross_year": 2020,
     "renewable_val_1990": 75.9,
     "renewable_val_2021": 24.2,
     "renewable_change": -51.7,

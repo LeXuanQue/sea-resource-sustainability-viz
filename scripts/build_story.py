@@ -71,6 +71,20 @@ def main():
         diff = Decimal(str(value(ind_id, y1))) - Decimal(str(value(ind_id, y0)))
         return to_number(diff.quantize(q, rounding=ROUND_HALF_UP))
 
+    def first_year_holding(ind_id, y0, y1, test):
+        """First year from which test(country entry) holds every year up to y1."""
+        found = None
+        for y in range(y0, y1 + 1):
+            block = snapshot[ind_id]["years"].get(str(y))
+            ok = block is not None and block["n"] >= 3 and test(block["countries"][COUNTRY])
+            if ok and found is None:
+                found = y
+            elif not ok:
+                found = None
+        if found is None:
+            raise SystemExit(f"{ind_id}: no year from which the condition holds")
+        return found
+
     def threshold_keys():
         rules = {i["id"]: i["verdict"] for i in values["indicators"] if i["verdict"]}
         share = {r["floor"] for k, r in rules.items() if ind_by_id[k]["unit"].startswith("% of") and "GNI" not in ind_by_id[k]["unit"]}
@@ -105,6 +119,10 @@ def main():
         "forest_median_1990": f90["median"],
         "forest_median_2022": f22["median"],
         "forest_verdict": f22c["verdict"],
+        # Scroll steps of block 1: from when Viet Nam stays level or better, and above the median
+        "forest_level_year": first_year_holding("forest_area", 1990, 2022,
+                                                lambda c: c["verdict"] in ("level", "better")),
+        "forest_cross_year": first_year_holding("forest_area", 1990, 2022, lambda c: c["gap"] > 0),
         # Block 2: renewable energy
         "renewable_val_1990": value("renewable_energy", 1990),
         "renewable_val_2021": value("renewable_energy", 2021),

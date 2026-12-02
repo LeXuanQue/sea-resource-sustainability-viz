@@ -10,8 +10,9 @@
 // same getLineData and getBarData as the explore section. They are not clickable and do
 // not touch #chart-trend-note.
 //
-// Depends on: D3 v7, chart-utils.js, state.js (indById), line-chart.js, bar-chart.js and
-// getLineData, getBarData from main.js. Load this file after bar-chart.js and before main.js.
+// Depends on: D3 v7, chart-utils.js, state.js (indById), line-chart.js, bar-chart.js,
+// scrolly.js (block 1) and getLineData, getBarData from main.js. Load this file after
+// bar-chart.js and before main.js.
 
 const STORY_COUNTRY = "VNM";
 
@@ -69,7 +70,7 @@ function fillKpis(kpis) {
 }
 
 /** The three story charts, drawn once with a fixed state. */
-function drawStoryCharts() {
+function drawStoryCharts(storyKeys) {
     const lineCharts = [
         ["#story-forest-chart", "forest_area"],
         ["#story-renewable-chart", "renewable_energy"]
@@ -78,8 +79,13 @@ function drawStoryCharts() {
         const svg = document.querySelector(sel);
         if (!svg || typeof drawLineChart !== "function") return;
         const s = { indicator, country: STORY_COUNTRY };
-        drawLineChart(svg, getLineData(s, indById[indicator]),
-            { selected: STORY_COUNTRY, note: false, endLabels: true });
+        const lineData = getLineData(s, indById[indicator]);
+        const drawn = drawLineChart(svg, lineData, { selected: STORY_COUNTRY, note: false, endLabels: true });
+
+        // Block 1 is a scroll story (scrolly.js): add its step marks on the same scales.
+        if (indicator === "forest_area" && typeof initForestScrolly === "function" && storyKeys) {
+            initForestScrolly(svg.closest(".scrolly"), drawn, lineData, storyKeys);
+        }
     });
 
     const barSvg = document.querySelector("#story-protected-chart");
@@ -101,5 +107,5 @@ function renderStory(data) {
         fillStoryKeys(data.story.keys);
         fillKpis(data.story.kpis);
     }
-    drawStoryCharts();
+    drawStoryCharts(data.story ? data.story.keys : null);
 }
