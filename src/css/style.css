@@ -906,7 +906,10 @@ svg.chart {
   top: 0;
   z-index: 5;
   align-items: end;
-  padding: 10px 0;
+  /* wider than the content by 12px on each side, so the outline of the active card
+     (1px outside the card) cannot show beside the bar when it slides under it */
+  margin-inline: -12px;
+  padding: 10px 12px;
   background: var(--color-band);
   box-shadow: 0 1px 0 var(--color-border), 0 6px 12px -10px rgba(0, 0, 0, 0.25);
 }
