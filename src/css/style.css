@@ -339,6 +339,15 @@ h1 {
   stroke: var(--color-border);
 }
 
+/* ---------- Chart changes (chart-utils.js, transitions) ----------
+   When the indicator, year or country changes, the explore charts move from the old drawing
+   to the new one; colour and width changes of the highlighted country fade over the same time. */
+#chart-region .bar,
+#chart-trend .line,
+#chart-trend .median-line {
+  transition: fill 0.5s ease, stroke 0.5s ease, stroke-width 0.5s ease, opacity 0.5s ease;
+}
+
 /* ---------- Utilities ---------- */
 .hidden { display: none; }
 
@@ -714,7 +723,7 @@ svg.chart {
 
 /* Names of the highest and lowest grey lines, so touch screens need no hover */
 .scrolly svg .scrolly-extreme { opacity: 0; transition: opacity 0.6s ease; font-size: 15px; fill: var(--color-muted); }
-.scrolly.show-others svg .scrolly-extreme { opacity: 1; }
+.scrolly.show-others svg .scrolly-extreme { opacity: 1; transition-delay: 1.4s; }
 
 .step-figure.is-pair { white-space: nowrap; font-size: clamp(2rem, 1.4rem + 1.8vw, 2.75rem); }
 .step-figure.is-words { font-size: clamp(2rem, 1.4rem + 1.8vw, 2.75rem); }
@@ -757,13 +766,28 @@ svg.chart {
 .scrolly svg .line:not(.line-vn) { stroke-width: 1.5px; }
 .scrolly svg .line-vn { stroke-width: 4px; }
 
-/* Viet Nam's line draws itself in at its step (data-line) */
-.scrolly svg .line-vn {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 1.6s cubic-bezier(.4, 0, .2, 1);
+/* Lines draw themselves from left to right at their step: a clip that opens from the left
+   edge of each line's own box (works for the dashed median too) */
+.scrolly svg path.line,
+.scrolly svg path.median-line {
+  clip-path: inset(-10px 100% -10px -10px);
+  transition: clip-path 1.6s cubic-bezier(.4, 0, .2, 1);
 }
-.scrolly.show-line svg .line-vn { stroke-dashoffset: 0; }
+.scrolly.show-line svg path.line-vn,
+.scrolly.show-others svg path.line:not(.line-vn),
+.scrolly.show-median svg path.median-line { clip-path: inset(-10px -10px -10px -10px); }
+
+/* Bars grow from 0 to the right, one after another from the top, once the block is on
+   screen (data-bars); the value at the end of each bar follows */
+.scrolly svg .bar {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.9s cubic-bezier(.2, .7, .2, 1);
+}
+.scrolly.show-bars svg .bar { transform: none; transition-delay: calc(var(--i, 0) * 90ms); }
+.scrolly svg .bar-value { opacity: 0; transition: opacity 0.4s ease; }
+.scrolly.show-bars svg .bar-value { opacity: 1; transition-delay: calc(var(--i, 0) * 90ms + 0.7s); }
 
 /* Progress dots: how far through the story the reader is */
 .scrolly-progress {           /* above the heading, in place of a decorative rule */
@@ -784,10 +808,9 @@ svg.chart {
 
 .scrolly-progress li.is-done { background: var(--color-vn); }
 
-/* Chart layers, hidden until their step */
-.scrolly svg .line:not(.line-vn):not(.line-selected),
+/* Chart layers, hidden until their step (lines are clipped instead, see above) */
 .scrolly svg .dot:not(.dot-vn),
-.scrolly svg .median-line,
+.scrolly svg line.median-line,
 .scrolly svg .end-label,
 .scrolly svg .scrolly-mark {
   opacity: 0;
@@ -796,20 +819,21 @@ svg.chart {
 }
 
 /* Layers, from the step given on the article (scrolly.js adds show-*) */
-.scrolly.show-others svg .line:not(.line-vn):not(.line-selected),
+.scrolly svg path.line:not(.line-vn),
+.scrolly svg path.median-line { pointer-events: none; }
 .scrolly.show-others svg .end-label-vn {
   opacity: 1;
-  pointer-events: auto;
+  transition-delay: 1.4s;      /* after the lines have been drawn */
 }
 .scrolly.show-others svg .dot:not(.dot-vn):not(.median-dot) { pointer-events: auto; }
 
-.scrolly.show-median svg .median-line,
-.scrolly.show-median svg .median-dot { opacity: 1; pointer-events: auto; }
+.scrolly.show-median svg line.median-line { opacity: 1; }
+.scrolly.show-median svg .median-dot { pointer-events: auto; }
 
 .scrolly.show-median-label svg .end-label-median,
 .scrolly svg .bar-median-label { opacity: 0; transition: opacity 0.6s ease; }
 .scrolly.show-median-label svg .end-label-median,
-.scrolly.show-median-label svg .bar-median-label { opacity: 1; }
+.scrolly.show-median-label svg .bar-median-label { opacity: 1; transition-delay: 1.4s; }
 
 /* Bar story: at the focus step only Viet Nam and the focus country stay strong */
 .scrolly svg .bar-row { transition: opacity 0.6s ease; }

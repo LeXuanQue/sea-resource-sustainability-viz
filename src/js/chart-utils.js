@@ -151,3 +151,40 @@ function formatWithUnit(value, ind, style = "full") {
 function isDefined(d) {
     return d.v !== null && d.v !== undefined;
 }
+// ---------- Transitions between two drawings of the same chart ----------
+// The explore charts are redrawn on every change of indicator, year or country. Each draw
+// function keeps a snapshot of what it drew on the <svg> element; on the next draw it starts
+// the new marks where the old ones were and moves them to their new place.
+
+/** Duration of a change, in ms; 0 when the reader asked for reduced motion. */
+function chartMotionMs() {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return reduce ? 0 : 500;
+}
+
+/**
+ * Sets an element's old class now and its new class on the next frames, so the CSS
+ * transitions on colour and width run (style.css, "Chart changes").
+ */
+function chartSwapClass(el, oldCls, newCls) {
+    if (!oldCls || oldCls === newCls) return;
+    el.setAttribute("class", oldCls);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.setAttribute("class", newCls)));
+}
+
+/**
+ * Moves an axis from the previous scale to the new one: the ticks slide instead of jumping.
+ * @param {d3.Selection} g - the axis group, already in the DOM
+ * @param {function} makeAxis - scale => d3 axis generator (with its ticks and format)
+ * @param {object|null} prevScale - scale of the previous drawing, or null
+ * @param {object} scale - new scale
+ * @param {number} ms - duration
+ */
+function chartAxisFrom(g, makeAxis, prevScale, scale, ms) {
+    if (prevScale && ms > 0) {
+        g.call(makeAxis(prevScale));
+        g.transition().duration(ms).ease(d3.easeCubicOut).call(makeAxis(scale));
+    } else {
+        g.call(makeAxis(scale));
+    }
+}

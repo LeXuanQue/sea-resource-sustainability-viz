@@ -116,6 +116,27 @@ function drawBarChart(svgEl, data, options = {}) {
         ? document.activeElement.getAttribute("data-code")
         : null;
 
+    // What the previous drawing showed, read before it is cleared, so the bars can move from
+    // there (chart-utils.js, transitions). Positions are read from the elements themselves,
+    // so a change that interrupts a running transition starts from where things are.
+    const prev = svgEl.__barPrev || null;
+    const prevRows = new Map();
+    if (prev) {
+        d3.select(svgEl).selectAll("g.bar-row").each(function (d) {
+            const t = /translate\(0,\s*([-\d.]+)\)/.exec(this.getAttribute("transform") || "");
+            const bar = this.querySelector("rect.bar");
+            prevRows.set(d.code, {
+                ty: t ? +t[1] : null,
+                x: bar ? +bar.getAttribute("x") : null,
+                w: bar ? +bar.getAttribute("width") : null,
+                cls: bar ? bar.getAttribute("class") : null,
+                v: this.__shownValue ?? d.v
+            });
+        });
+    }
+    const ms = prev ? chartMotionMs() : 0;
+    const sameIndicator = prev && prev.indicator === data.indicator.id;
+
     const { svg, chart, boundedWidth: innerW, boundedHeight: innerH } =
         createChartFrame(svgEl, BAR_WIDTH, BAR_HEIGHT, BAR_MARGIN);
     svg.classed("bar-chart", true);
@@ -219,13 +240,14 @@ function drawBarChart(svgEl, data, options = {}) {
 
     // Value axis
     if (values.length > 0) {
-        chart.append("g")
+        const axisG = chart.append("g")
             .attr("class", "axis x-axis")
-            .attr("transform", `translate(0, ${innerH})`)
-            .call(d3.axisBottom(x)
+            .attr("transform", `translate(0, ${innerH})`);
+        chartAxisFrom(axisG, sc => d3.axisBottom(sc)
                 .ticks(5)
-                .tickFormat(x.tickFormat(5, ",~f"))
-                .tickSizeOuter(0));
+                .tickFormat(sc.tickFormat(5, ",~f"))
+                .tickSizeOuter(0),
+            sameIndicator ? prev.x : null, x, ms);
 
         // Unit and year under the axis, so the chart still says what it shows when copied on its own.
         chart.append("text")
@@ -242,17 +264,67 @@ function drawBarChart(svgEl, data, options = {}) {
         const median = chart.append("g")
             .attr("class", "bar-median")
             .attr("pointer-events", "none");
+        // From the previous median when there was one, else from where it is now
+        const fromX = prev && prev.medianX != null ? prev.medianX : mx;
         median.append("line")
             .attr("class", "median-line")
-            .attr("x1", mx).attr("x2", mx)
-            .attr("y1", -10).attr("y2", innerH);
+            .attr("x1", fromX).attr("x2", fromX)
+            .attr("y1", -10).attr("y2", innerH)
+          .transition().duration(ms).ease(d3.easeCubicOut)
+            .attr("x1", mx).attr("x2", mx);
         median.append("text")
             .attr("class", "bar-median-label")
-            .attr("x", mx).attr("y", -14)
+            .attr("x", fromX).attr("y", -14)
             // keep the label inside the chart when the median is near an edge
             .attr("text-anchor", mx < 70 ? "start" : mx > innerW - 70 ? "end" : "middle")
-            .text(`Regional median ${formatNumber(data.median, ind)}`);
+            .text(`Regional median ${formatNumber(data.median, ind)}`)
+          .transition().duration(ms).ease(d3.easeCubicOut)
+            .attr("x", mx);
     }
+
+    // Move each row, bar and value from the previous drawing to this one
+    if (ms > 0) {
+        row.each(function (d) {
+            const p = prevRows.get(d.code);
+            const g = d3.select(this);
+            const ty = y(d.code);
+            if (p && p.ty != null) {
+                g.attr("transform", `translate(0, ${p.ty})`)
+                  .transition().duration(ms).ease(d3.easeCubicOut)
+                    .attr("transform", `translate(0, ${ty})`);
+            }
+            const bar = g.select("rect.bar");
+            if (!bar.empty()) {
+                const nx = +bar.attr("x"), nw = +bar.attr("width");
+                const from = p && p.w != null ? { x: p.x, w: p.w } : { x: zeroX, w: 0 };
+                bar.attr("x", from.x).attr("width", from.w)
+                  .transition().duration(ms).ease(d3.easeCubicOut)
+                    .attr("x", nx).attr("width", nw);
+                if (p) chartSwapClass(bar.node(), p.cls, bar.attr("class"));
+            }
+            // The value counts to its new number when the unit is the same
+            const label = g.select("text.bar-value");
+            const node = this;
+            if (!label.empty() && sameIndicator && p && barHasValue({ v: p.v })) {
+                label.transition().duration(ms).ease(d3.easeCubicOut)
+                    .tween("text", () => {
+                        const f = d3.interpolateNumber(p.v, d.v);
+                        return t => {
+                            node.__shownValue = f(t);
+                            label.text(formatNumber(f(t), ind));
+                        };
+                    })
+                    .on("end", () => { node.__shownValue = d.v; label.text(formatNumber(d.v, ind)); });
+            }
+        });
+    }
+
+    // Snapshot for the next drawing
+    svgEl.__barPrev = {
+        indicator: ind.id,
+        x: x.copy(),
+        medianX: showMedian ? x(data.median) : null
+    };
 
     // Interaction
     row.on("click", (event, d) => {

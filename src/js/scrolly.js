@@ -6,9 +6,12 @@
 //     .scrolly-trigger elements underneath scroll past;
 //   - when a trigger reaches the middle of the window, the article gets data-step="N" and
 //     the text of step N fades in in place (no sliding);
-//   - the article's data-line, data-others, data-median, data-median-label and data-focus
-//     attributes give the step from which each chart layer shows; from that step on, the
-//     article carries the class show-line, show-others, ... and style.css reveals the layer;
+//   - the article's data-bars, data-line, data-others, data-median, data-median-label and
+//     data-focus attributes give the step from which each chart layer shows; from that step
+//     on, the article carries the class show-bars, show-line, ... and style.css reveals the
+//     layer (lines draw from left to right, bars grow from 0);
+//   - no layer shows before the reader reaches the block, and they hide again when the
+//     reader scrolls back above it, so the drawing replays;
 //   - marks added here carry data-show="N ..." for the steps they belong to.
 // Every number comes from story.json or the chart data; nothing is computed here.
 //
@@ -17,7 +20,7 @@
 //   initLineScrolly(articleEl, drawResult, lineData, plan);
 //   initBarScrolly(articleEl, focusCode);
 
-const SCROLLY_LAYERS = ["line", "others", "median", "median-label", "focus"];
+const SCROLLY_LAYERS = ["bars", "line", "others", "median", "median-label", "focus"];
 
 /** Highlighted point with a short label; `show` lists the steps it appears in. */
 function scrollyPoint(chart, x, y, d, label, cls, show, place) {
@@ -49,24 +52,35 @@ function watchSteps(article) {
         const v = article.getAttribute(`data-${layer}`);
         if (v) from[layer] = Number(v);
     });
+    const layers = k => Object.entries(from)
+        .forEach(([layer, step]) => article.classList.toggle(`show-${layer}`, k >= step));
     const show = n => {
         article.dataset.step = n;
         const k = n === "all" ? Infinity : Number(n);
         steps.forEach(s => s.classList.toggle("is-active", s.dataset.step === n));
         dots.forEach((d, i) => d.classList.toggle("is-done", i < k));
-        Object.entries(from).forEach(([layer, step]) => article.classList.toggle(`show-${layer}`, k >= step));
+        layers(k);
     };
     if (!("IntersectionObserver" in window)) {
         show("all");   // old browser: the full chart and every step
         return;
     }
     show(article.dataset.step || "1");
+    layers(0);   // the first step's text is ready, but nothing is drawn until the block is reached
     const observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
             if (entry.isIntersecting) show(entry.target.dataset.step);
+            // first trigger back below the middle: the reader is above the block again
+            else if (entry.target.dataset.step === "1" && entry.boundingClientRect.top > 0) layers(0);
         });
     }, { rootMargin: "-50% 0px -50% 0px" });   // the trigger crossing the middle of the window
     triggers.forEach(t => observer.observe(t));
+
+    // Block fully off screen (also after a jump, e.g. back to the top): hide the layers, so
+    // they are drawn again when the reader comes back
+    new IntersectionObserver(entries => {
+        if (!entries[0].isIntersecting) layers(0);
+    }).observe(article);
 }
 
 /**
@@ -81,9 +95,6 @@ function initLineScrolly(article, drawn, lineData, plan) {
     const h = y.range()[0];
     const at = (rows, year) => rows.find(d => d.y === year && d.v !== null);
     const pct = v => `${formatNumber(v, lineData.indicator)}%`;
-
-    // pathLength=1 lets style.css draw the line in with a dash offset from 1 to 0
-    chart.selectAll(".line-vn").attr("pathLength", 1);
 
     (plan.marks || []).forEach(([year, series, show, place]) => {
         const rows = series === "vn" ? lineData.series[STORY_COUNTRY] : lineData.median;
@@ -114,12 +125,14 @@ function initLineScrolly(article, drawn, lineData, plan) {
     watchSteps(article);
 }
 
-/** Bar chart story: the median shows at its step; at the focus step only Viet Nam and
- *  the focus country stay strong. */
+/** Bar chart story: the bars grow in, the median shows at its step, and at the focus step
+ *  only Viet Nam and the focus country stay strong. */
 function initBarScrolly(article, focusCode) {
     if (!article) return;
     if (focusCode) {
         article.querySelectorAll(`.bar-row[data-code="${focusCode}"]`).forEach(r => r.classList.add("is-focus"));
     }
+    // Order of the rows, top first, so the bars can grow one after another (style.css)
+    article.querySelectorAll(".bar-row").forEach((r, i) => r.style.setProperty("--i", i));
     watchSteps(article);
 }

@@ -73,6 +73,13 @@ function drawLineChart(svgEl, data, options = {}) {
     const selected = options.selected ?? data.country;
     // endLabels (story charts): more room on the right for the labels, and above for the unit.
     const margin = { top: options.endLabels ? 48 : 28, right: options.endLabels ? 170 : 24, bottom: 40, left: 64 };
+
+    // Previous drawing (chart-utils.js, transitions): its scales and the class of each
+    // country's line, so lines move and recolour from where they were instead of jumping.
+    const prev = svgEl.__linePrev || null;
+    const ms = prev ? chartMotionMs() : 0;
+    svgEl.__linePrev = null;
+
     const { chart, boundedWidth: w, boundedHeight: h } =
         createChartFrame(svgEl, 800, 420, margin);
 
@@ -98,14 +105,14 @@ function drawLineChart(svgEl, data, options = {}) {
     if (min === max) { min -= 1; max += 1; }
     const y = d3.scaleLinear().domain([min, max]).nice().range([h, 0]);
 
-    // Axes; the unit is written above the y axis.
-    chart.append("g").attr("class", "axis")
-        .attr("transform", `translate(0,${h})`)
-        .call(d3.axisBottom(x)
-            .tickValues(x.ticks(8).filter(Number.isInteger))
-            .tickFormat(d3.format("d")));
-    chart.append("g").attr("class", "axis")
-        .call(d3.axisLeft(y).ticks(5).tickFormat(v => formatNumber(v, ind)));
+    // Axes; the unit is written above the y axis. They slide from the previous scales.
+    const sameIndicator = prev && prev.indicator === ind.id;
+    chartAxisFrom(chart.append("g").attr("class", "axis").attr("transform", `translate(0,${h})`),
+        sc => d3.axisBottom(sc).tickValues(sc.ticks(8).filter(Number.isInteger)).tickFormat(d3.format("d")),
+        prev ? prev.x : null, x, ms);
+    chartAxisFrom(chart.append("g").attr("class", "axis"),
+        sc => d3.axisLeft(sc).ticks(5).tickFormat(v => formatNumber(v, sc === y || sameIndicator ? ind : prev.ind)),
+        prev ? prev.y : null, y, ms);
     chart.append("text").attr("class", "axis-title")
         .attr("x", -margin.left + 8).attr("y", -margin.top + 18)
         .attr("fill", "currentColor")
@@ -117,24 +124,55 @@ function drawLineChart(svgEl, data, options = {}) {
         .x(d => x(d.y))
         .y(d => y(d.v));
 
+    // Where a point was in the previous drawing: same year, same series, old scales.
+    // Series new to this drawing start flat at the bottom.
+    const prevPoint = (key, d) => {
+        const old = prev && prev.points.get(key);
+        const v = old ? old.get(d.y) : undefined;
+        return {
+            x: prev && prev.x.domain()[0] <= d.y && d.y <= prev.x.domain()[1] ? prev.x(d.y) : x(d.y),
+            y: v !== undefined && v !== null ? prev.y(v) : h
+        };
+    };
+    const linePrev = key => (prev ? prev.classes.get(key) : null);
+    const points = new Map();    // key -> Map(year -> value), for the next drawing
+    const classes = new Map();   // key -> line class, for the next drawing
+
     /** Draws lines (faded where needed) and one hoverable dot per year with a value. */
-    function drawSeries(rows, cls, fadeRep, tip) {
+    function drawSeries(key, rows, cls, fadeRep, tip) {
+        points.set(key, new Map(rows.map(d => [d.y, d.v])));
+        classes.set(key, cls.line);
         lcRuns(rows, fadeRep).forEach(run => {
-            chart.append("path")
-                .attr("class", run.faded ? `${cls.line} line-rep` : cls.line)
+            const lineCls = run.faded ? `${cls.line} line-rep` : cls.line;
+            const path = chart.append("path")
+                .attr("class", lineCls)
                 .attr("fill", "none")
                 .attr("d", line(run.points));
+            if (ms > 0) {
+                const start = d3.line()(run.points.map(d => { const p = prevPoint(key, d); return [p.x, p.y]; }));
+                path.attr("d", start)
+                  .transition().duration(ms).ease(d3.easeCubicOut)
+                    .attr("d", line(run.points));
+                const oldCls = linePrev(key);
+                if (oldCls) chartSwapClass(path.node(), run.faded ? `${oldCls} line-rep` : oldCls, lineCls);
+            }
         });
 
         const singles = lcIsolated(rows);
         rows.filter(d => d.v !== null).forEach(d => {
-            chart.append("circle")
+            const dot = chart.append("circle")
                 .attr("class", singles.has(d) ? `${cls.dot} dot-single` : cls.dot)
                 .attr("cx", x(d.y))
                 .attr("cy", y(d.v))
                 .attr("r", 4)
                 .on("mouseover mousemove", event => showTooltip(event, tip(d)))
                 .on("mouseout", hideTooltip);
+            if (ms > 0) {
+                const p = prevPoint(key, d);
+                dot.attr("cx", p.x).attr("cy", p.y)
+                  .transition().duration(ms).ease(d3.easeCubicOut)
+                    .attr("cx", x(d.y)).attr("cy", y(d.v));
+            }
         });
     }
 
@@ -149,10 +187,10 @@ function drawLineChart(svgEl, data, options = {}) {
     const others = Object.keys(data.series)
         .filter(code => code !== DEFAULT_COUNTRY && code !== selected);
     const drawCountry = code =>
-        drawSeries(data.series[code], lcClasses(code, selected), data.fadeRep, countryTip(code));
+        drawSeries(code, data.series[code], lcClasses(code, selected), data.fadeRep, countryTip(code));
 
     others.forEach(drawCountry);
-    drawSeries(data.median, { line: "median-line", dot: "dot median-dot" }, false, medianTip);
+    drawSeries("median", data.median, { line: "median-line", dot: "dot median-dot" }, false, medianTip);
     drawCountry(DEFAULT_COUNTRY);
     if (selected !== DEFAULT_COUNTRY) drawCountry(selected);
 
@@ -164,6 +202,10 @@ function drawLineChart(svgEl, data, options = {}) {
         labelled.push(["median", "end-label-median", "Regional median", data.median]);
         lcEndLabels(chart, labelled, x, y, ind);
     }
+
+    // Snapshot for the next drawing (only the explore chart is redrawn; the story charts
+    // are drawn once, so they never have a previous drawing to move from)
+    svgEl.__linePrev = { indicator: ind.id, ind, x: x.copy(), y: y.copy(), points, classes };
 
     // The scroll story (scrolly.js) adds its own marks on top, on the same scales.
     return { chart, x, y };
