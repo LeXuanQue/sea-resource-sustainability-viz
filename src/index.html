@@ -14,43 +14,46 @@
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
-  <!-- Hero as a scroll story (scrolly.js): the title shows first, then each scroll adds the
-       answer and one KPI at a time, in place, until the full Figure 1 hero is on screen. -->
-  <header class="site-header hero-scrolly" data-step="1">
+  <!-- Hero (Figure 1). It fills the first screen: the answer fades in after the title, then
+       the three KPIs come in one after another, each number counting up while Viet Nam's dot
+       slides to its place among the 8 countries (story.js, playHero). -->
+  <header class="site-header hero">
     <div class="hero-stage">
       <p class="eyebrow">Viet Nam and 7 Southeast Asian countries · 12 indicators</p>
       <h1 id="page-title">SEA Resource &amp; Energy Sustainability: Viet Nam's 30-Year Trajectory</h1>
       <p id="page-question" class="question">How has Viet Nam's resource and energy sustainability evolved compared to Southeast Asian peers from 1990 to 2023?</p>
-      <p id="hero-answer" class="hero-answer" data-reveal="2">Viet Nam has regrown its forests past the regional median, but its renewable energy share fell as households left traditional biomass.</p>
+      <p id="hero-answer" class="hero-answer">Viet Nam has regrown its forests past the regional median, but its renewable energy share fell as households left traditional biomass.</p>
 
-      <!-- M10 KPI cards. story.js fills .kpi-value, .kpi-badge and .kpi-detail from story.json.kpis;
-           .kpi-label is fixed text. -->
+      <!-- M10 KPI cards. story.js fills .kpi-value, .kpi-badge, .kpi-detail, .kpi-range,
+           .kpi-strip and .kpi-place from story.json.kpis; .kpi-label is fixed text. -->
       <ul id="hero-kpis" class="kpis" aria-label="Headline numbers">
-        <li id="kpi-forest" class="kpi" data-reveal="3">
+        <li id="kpi-forest" class="kpi">
           <span class="kpi-badge"></span>
           <span class="kpi-value"></span>
           <span class="kpi-label">Forest area change, <span class="kpi-detail"></span></span>
+          <span class="kpi-range"></span>
+          <svg class="kpi-strip" viewBox="0 0 320 70" role="img"></svg>
+          <span class="kpi-place"></span>
         </li>
-        <li id="kpi-renewable" class="kpi" data-reveal="4">
+        <li id="kpi-renewable" class="kpi">
           <span class="kpi-badge"></span>
           <span class="kpi-value"></span>
           <span class="kpi-label">Renewable energy change, <span class="kpi-detail"></span></span>
+          <span class="kpi-range"></span>
+          <svg class="kpi-strip" viewBox="0 0 320 70" role="img"></svg>
+          <span class="kpi-place"></span>
         </li>
-        <li id="kpi-protected" class="kpi" data-reveal="5">
+        <li id="kpi-protected" class="kpi">
           <span class="kpi-badge"></span>
           <span class="kpi-value"></span>
           <span class="kpi-label">Protected areas share, <span class="kpi-detail"></span></span>
+          <span class="kpi-range"></span>
+          <svg class="kpi-strip" viewBox="0 0 320 70" role="img"></svg>
+          <span class="kpi-place"></span>
         </li>
       </ul>
 
-      <p class="lead-in" data-reveal="5">Three things explain that answer.</p>
-    </div>
-    <div class="scrolly-track hero-track" aria-hidden="true">
-      <div class="scrolly-trigger" data-step="1"></div>
-      <div class="scrolly-trigger" data-step="2"></div>
-      <div class="scrolly-trigger" data-step="3"></div>
-      <div class="scrolly-trigger" data-step="4"></div>
-      <div class="scrolly-trigger" data-step="5"></div>
+      <p class="lead-in">Three things explain that answer.</p>
     </div>
   </header>
 

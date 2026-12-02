@@ -13,7 +13,52 @@
       "years": [
         1990,
         2022
-      ]
+      ],
+      "from": 28.8,
+      "to": 47.2,
+      "strip": [
+        {
+          "c": "VNM",
+          "name": "Viet Nam",
+          "v": 18.4
+        },
+        {
+          "c": "IDN",
+          "name": "Indonesia",
+          "v": -17.4
+        },
+        {
+          "c": "THA",
+          "name": "Thailand",
+          "v": 0.9
+        },
+        {
+          "c": "MYS",
+          "name": "Malaysia",
+          "v": -4.9
+        },
+        {
+          "c": "PHL",
+          "name": "Philippines",
+          "v": -1.8
+        },
+        {
+          "c": "KHM",
+          "name": "Cambodia",
+          "v": -18.4
+        },
+        {
+          "c": "LAO",
+          "name": "Laos",
+          "v": -5.7
+        },
+        {
+          "c": "MMR",
+          "name": "Myanmar",
+          "v": -17.2
+        }
+      ],
+      "place": "largest gain of 8"
     },
     "renewable": {
       "value": -51.7,
@@ -22,7 +67,53 @@
       "years": [
         1990,
         2021
-      ]
+      ],
+      "from": 75.9,
+      "to": 24.2,
+      "strip": [
+        {
+          "c": "VNM",
+          "name": "Viet Nam",
+          "v": -51.7
+        },
+        {
+          "c": "IDN",
+          "name": "Indonesia",
+          "v": -39
+        },
+        {
+          "c": "THA",
+          "name": "Thailand",
+          "v": -14.5
+        },
+        {
+          "c": "MYS",
+          "name": "Malaysia",
+          "v": -0.8
+        },
+        {
+          "c": "PHL",
+          "name": "Philippines",
+          "v": -21.5
+        },
+        {
+          "c": "KHM",
+          "name": "Cambodia",
+          "v": -30.1,
+          "from": 1995
+        },
+        {
+          "c": "LAO",
+          "name": "Laos",
+          "v": -36.9
+        },
+        {
+          "c": "MMR",
+          "name": "Myanmar",
+          "v": -28
+        }
+      ],
+      "place": "largest fall of 8"
     },
     "protected": {
       "value": 2.9,
@@ -30,7 +121,51 @@
       "verdict": "worse",
       "years": [
         2023
-      ]
+      ],
+      "median": 7.1,
+      "strip": [
+        {
+          "c": "VNM",
+          "name": "Viet Nam",
+          "v": 2.9
+        },
+        {
+          "c": "IDN",
+          "name": "Indonesia",
+          "v": 5.3
+        },
+        {
+          "c": "THA",
+          "name": "Thailand",
+          "v": 13.4
+        },
+        {
+          "c": "MYS",
+          "name": "Malaysia",
+          "v": 8.8
+        },
+        {
+          "c": "PHL",
+          "name": "Philippines",
+          "v": 3.7
+        },
+        {
+          "c": "KHM",
+          "name": "Cambodia",
+          "v": 31.8
+        },
+        {
+          "c": "LAO",
+          "name": "Laos",
+          "v": 19.0
+        },
+        {
+          "c": "MMR",
+          "name": "Myanmar",
+          "v": 3.9
+        }
+      ],
+      "place": "lowest of 8"
     }
   },
   "keys": {

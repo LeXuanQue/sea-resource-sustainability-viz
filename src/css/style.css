@@ -518,26 +518,57 @@ svg.chart {
 /* ---------- Hero: one-line answer and KPI numbers (Figure 1, src/js/story.js) ----------
    The hero is a scroll story too: its stage stays on screen while the triggers scroll
    underneath, and each step fades in one more part ([data-reveal], set by scrolly.js). */
-.hero-scrolly { position: relative; padding-top: 0; }
-
-.hero-stage {
-  position: sticky;
-  top: 0;
+.hero-stage {                /* the hero fills the first screen */
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-height: 100vh;
-  padding: 32px 0;
+  padding: 24px 0 32px;
 }
 
-.hero-track .scrolly-trigger { height: 45vh; }
-.hero-track .scrolly-trigger:first-child { height: 80vh; }   /* the title alone first */
-
-.js .hero-scrolly [data-reveal] {
+/* Intro motion (story.js, playHero): the answer fades in after the title, then each KPI
+   rises in; its number counts up while Viet Nam's dot slides into place. */
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+.js .hero-answer { animation: hero-in 0.7s ease 0.35s both; }
+.js .kpi {
   opacity: 0;
-  transition: opacity 0.7s ease;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.2, .7, .2, 1);
 }
-.js .hero-scrolly [data-reveal].is-shown { opacity: 1; }
+.js .kpi.is-in { opacity: 1; transform: none; }
+.js .lead-in { animation: hero-in 0.7s ease 3s both; }
+
+/* Start and end values (or the median) under the KPI label */
+.kpi-range {
+  font-size: 0.9375rem;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dot strip: the 8 countries on the same measure */
+.kpi-strip { width: 100%; max-width: 320px; height: auto; overflow: visible; margin-top: 4px; }
+.strip-axis { stroke: var(--color-border); stroke-width: 1.5px; }
+.strip-dot { fill: var(--color-other); }
+.strip-ref line { stroke: var(--color-muted); stroke-width: 1px; }
+.strip-ref text { font-size: 11px; fill: var(--color-muted); }
+.strip-median line { stroke: var(--color-median); stroke-width: 2.5px; stroke-dasharray: 4 3; }
+.strip-far { font-size: 11px; fill: var(--color-muted); }
+.strip-note { font-size: 10px; fill: var(--color-muted); }
+.strip-vn circle { fill: var(--color-vn); stroke: var(--color-surface); stroke-width: 2px; }
+.strip-vn text { font-size: 12px; font-weight: 700; fill: var(--color-vn); }
+
+/* Viet Nam's place among the 8, in the verdict colour */
+.kpi-place {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-transform: none;
+}
+.kpi-place[data-verdict="better"] { color: var(--color-verdict-better); }
+.kpi-place[data-verdict="worse"] { color: var(--color-verdict-worse); }
+.kpi-place[data-verdict="level"] { color: var(--color-verdict-level); }
 
 .hero-answer {
   margin: 16px 0 0;
@@ -572,7 +603,7 @@ svg.chart {
 }
 
 .kpi-value {
-  font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem);
+  font-size: clamp(2.5rem, 1.6rem + 3vw, 4rem);
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.01em;
@@ -815,7 +846,8 @@ svg.chart {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .hero-scrolly [data-reveal],
+  .js .hero-answer, .js .lead-in { animation: none; }
+  .js .kpi { opacity: 1; transform: none; transition: none; }
   .scrolly-steps .step,
   .scrolly svg * { transition: none !important; }
 }
@@ -881,10 +913,7 @@ svg.chart {
 
 /* ---------- Small screens ---------- */
 @media (max-width: 860px) {
-  /* Phone: the full hero would not fit one screen, so it shows at once and scrolls normally */
-  .hero-stage { position: static; min-height: 0; }
-  .hero-track { display: none; }
-  .js .hero-scrolly [data-reveal] { opacity: 1; }
+  .hero-stage { min-height: 0; }   /* phone: the hero is taller than one screen anyway */
 
   .controls {
     grid-template-columns: 1fr 1fr;

@@ -144,13 +144,66 @@ def main():
         **threshold_keys(),
     }
 
+    names = {c["code"]: c["name"] for c in values["countries"]}
+
+    def rounded(ind_id, x):
+        q = Decimal(1).scaleb(-ind_by_id[ind_id]["decimals"])
+        return to_number(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_UP))
+
+    def change_strip(ind_id, y0, y1):
+        """Each country's change y0 -> y1; a country starting later counts from its first year."""
+        out = []
+        for c in names:
+            end = row.get((ind_id, c, y1))
+            start_year = next((y for y in range(y0, y1) if row.get((ind_id, c, y)) is not None), None)
+            if end is None or start_year is None:
+                continue
+            item = {"c": c, "name": names[c],
+                    "v": rounded(ind_id, Decimal(str(end)) - Decimal(str(row[(ind_id, c, start_year)])))}
+            if start_year != y0:
+                item["from"] = start_year
+            out.append(item)
+        return out
+
+    def level_strip(ind_id, year):
+        return [{"c": c, "name": names[c], "v": row[(ind_id, c, year)]}
+                for c in names if row.get((ind_id, c, year)) is not None]
+
+    def place(strip, kind):
+        """Where Viet Nam sits among the countries in the strip, in words."""
+        vals = sorted(d["v"] for d in strip)
+        vn = next(d["v"] for d in strip if d["c"] == COUNTRY)
+        n = len(strip)
+        if kind == "change" and vn == vals[-1] and vn > 0:
+            return f"largest gain of {n}"
+        if kind == "change" and vn == vals[0] and vn < 0:
+            return f"largest fall of {n}"
+        if kind == "level" and vn == vals[0]:
+            return f"lowest of {n}"
+        if kind == "level" and vn == vals[-1]:
+            return f"highest of {n}"
+        rank = sorted(vals, reverse=True).index(vn) + 1
+        return f"{rank} of {n}, highest first"
+
+    forest_strip = change_strip("forest_area", 1990, 2022)
+    renew_strip = change_strip("renewable_energy", 1990, 2021)
+    protect_strip = level_strip("protected_areas", 2023)
+
+    # Hero KPIs. from/to: Viet Nam's start and end values; strip: the 8 countries on the
+    # same measure, for the dot strip under each number; place: Viet Nam's place in it.
     kpis = {
         "forest": {"value": keys["forest_change"], "unit": "pts",
-                   "verdict": keys["forest_verdict"], "years": [1990, 2022]},
+                   "verdict": keys["forest_verdict"], "years": [1990, 2022],
+                   "from": keys["forest_val_1990"], "to": keys["forest_val_2022"],
+                   "strip": forest_strip, "place": place(forest_strip, "change")},
         "renewable": {"value": keys["renewable_change"], "unit": "pts",
-                      "verdict": keys["renewable_verdict"], "years": [1990, 2021]},
+                      "verdict": keys["renewable_verdict"], "years": [1990, 2021],
+                      "from": keys["renewable_val_1990"], "to": keys["renewable_val_2021"],
+                      "strip": renew_strip, "place": place(renew_strip, "change")},
         "protected": {"value": keys["protected_val_2023"], "unit": "%",
-                      "verdict": keys["protected_verdict"], "years": [2023]},
+                      "verdict": keys["protected_verdict"], "years": [2023],
+                      "median": keys["protected_median_2023"],
+                      "strip": protect_strip, "place": place(protect_strip, "level")},
     }
 
     story = {

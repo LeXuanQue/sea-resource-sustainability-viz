@@ -88,6 +88,3 @@ function initForestScrolly(article, drawn, lineData, keys) {
     watchSteps(article);
 }
 
-// The hero needs no chart, so it starts watching as soon as this file loads.
-const heroScrolly = document.querySelector(".hero-scrolly");
-if (heroScrolly) watchSteps(heroScrolly);
