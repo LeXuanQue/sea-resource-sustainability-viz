@@ -843,8 +843,12 @@ svg.chart {
 .scrolly[data-step="4"] svg .scrolly-mark[data-show~="4"],
 .scrolly[data-step="5"] svg .scrolly-mark[data-show~="5"] { opacity: 1; }
 
-/* Viet Nam's last mark waits until the line has reached it */
-.scrolly svg .scrolly-mark.is-end { transition-delay: 1.2s; }
+/* Viet Nam's last mark waits until the line has reached it (only when it shows; it hides at once) */
+.scrolly[data-step="1"] svg .scrolly-mark.is-end[data-show~="1"],
+.scrolly[data-step="2"] svg .scrolly-mark.is-end[data-show~="2"],
+.scrolly[data-step="3"] svg .scrolly-mark.is-end[data-show~="3"],
+.scrolly[data-step="4"] svg .scrolly-mark.is-end[data-show~="4"],
+.scrolly[data-step="5"] svg .scrolly-mark.is-end[data-show~="5"] { transition-delay: 1.2s; }
 
 .scrolly-mark circle { fill: var(--color-surface); stroke-width: 3px; }
 .scrolly-mark text { font-family: var(--font-body); font-size: 22px; font-weight: 700; }
