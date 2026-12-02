@@ -539,7 +539,7 @@ svg.chart {
   transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.2, .7, .2, 1);
 }
 .js .kpi.is-in { opacity: 1; transform: none; }
-.js .lead-in { animation: hero-in 0.7s ease 3s both; }
+.js .lead-in, .js .kpi-note { animation: hero-in 0.7s ease 3s both; }
 
 /* One plain line under the KPI label: start and end, and Viet Nam's place among the 8 */
 .kpi-range {
@@ -609,6 +609,7 @@ svg.chart {
 /* ---------- Story blocks (M10, Figure 1): chart left, text right ---------- */
 .story {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* keeps the wide scroll blocks centred, not stretching the track */
   gap: 56px;
   margin-top: 48px;
 }
@@ -700,6 +701,23 @@ svg.chart {
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
+/* Small label for a step whose number is not drawn in the chart beside it */
+.step-aside {
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* One-line glossary under the hero KPIs */
+.kpi-note { margin: 20px 0 0; font-size: 0.8125rem; color: var(--color-muted); }
+
+/* Names of the highest and lowest grey lines, so touch screens need no hover */
+.scrolly svg .scrolly-extreme { opacity: 0; transition: opacity 0.6s ease; font-size: 15px; fill: var(--color-muted); }
+.scrolly.show-others svg .scrolly-extreme { opacity: 1; }
+
 .step-figure.is-pair { white-space: nowrap; font-size: clamp(2rem, 1.4rem + 1.8vw, 2.75rem); }
 .step-figure.is-words { font-size: clamp(2rem, 1.4rem + 1.8vw, 2.75rem); }
 .step-figure.is-words::first-letter { text-transform: uppercase; }
@@ -712,7 +730,7 @@ svg.chart {
 }
 
 .scrolly-trigger { height: 85vh; }
-.scrolly-trigger:last-child { height: 115vh; }
+.scrolly-trigger:last-child { height: 60vh; }
 
 /* Text: all steps sit in the same place; only the current one is visible */
 .scrolly-steps {
@@ -724,14 +742,14 @@ svg.chart {
   grid-area: 1 / 1;            /* stacked on top of each other */
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;   /* the old step leaves fast */
 }
 
 .scrolly-steps .step.is-active,
 .scrolly[data-step="all"] .scrolly-steps .step {
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.6s ease, visibility 0s;
+  transition: opacity 0.5s ease 0.2s, visibility 0s;          /* the new one comes after it */
 }
 
 .scrolly .step .story-text { margin: 0; font-size: 1.25rem; line-height: 1.5; }
@@ -829,7 +847,7 @@ svg.chart {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .hero-answer, .js .lead-in { animation: none; }
+  .js .hero-answer, .js .lead-in, .js .kpi-note { animation: none; }
   .js .kpi { opacity: 1; transform: none; transition: none; }
   .scrolly-steps .step,
   .scrolly svg * { transition: none !important; }

@@ -22,12 +22,12 @@ const SCROLLY_LAYERS = ["line", "others", "median", "median-label", "focus"];
 /** Highlighted point with a short label; `show` lists the steps it appears in. */
 function scrollyPoint(chart, x, y, d, label, cls, show, place) {
     const g = chart.append("g").attr("class", `scrolly-mark ${cls}`).attr("data-show", show);
-    const end = place === "end";
+    const end = place === "end" || place === "end-below";
     if (end) g.classed("is-end", true);   // waits until the line has been drawn to it
     g.append("circle").attr("cx", x(d.y)).attr("cy", y(d.v)).attr("r", 7);
     g.append("text")
         .attr("x", x(d.y) + (end ? -14 : 14))
-        .attr("y", y(d.v) + (place === "below" ? 30 : -16))
+        .attr("y", y(d.v) + (place === "below" || place === "end-below" ? 30 : -16))
         .attr("text-anchor", end ? "end" : "start")
         .text(label);
 }
@@ -71,7 +71,8 @@ function watchSteps(article) {
 
 /**
  * Line chart story: Viet Nam's line draws itself in, and marks show at their steps.
- * plan.marks: [year, "vn" | "median", steps, "below" | "above" | "end"]
+ * plan.marks: [year, "vn" | "median", steps, "below" | "above" | "end" | "end-below"]
+ * The highest and lowest grey lines get their name where they start, shown with the others.
  * plan.yearLine: { year, label, show } or null
  */
 function initLineScrolly(article, drawn, lineData, plan) {
@@ -91,6 +92,23 @@ function initLineScrolly(article, drawn, lineData, plan) {
         const label = series === "vn" ? `${pct(d.v)} in ${year}` : `median ${pct(d.v)}`;
         scrollyPoint(chart, x, y, d, label, series === "vn" ? "scrolly-vn" : "scrolly-median", show, place);
     });
+    // Name the top and bottom grey lines (by last value) where they start, the top one above
+    // its line and the bottom one below, away from the end labels; no hover needed on touch
+    const names = new Map(appData.values.countries.map(c => [c.code, c.name]));
+    const ends = Object.entries(lineData.series)
+        .filter(([code]) => code !== STORY_COUNTRY)
+        .map(([code, rows]) => {
+            const valid = rows.filter(r => r.v !== null);
+            return { code, first: valid[0], last: valid[valid.length - 1] };
+        })
+        .filter(o => o.first);
+    [[d3.greatest(ends, o => o.last.v), -10], [d3.least(ends, o => o.last.v), 20]].forEach(([o, dy]) => {
+        if (!o) return;
+        chart.append("text").attr("class", "scrolly-extreme")
+            .attr("x", x(o.first.y) + 6).attr("y", y(o.first.v) + dy)
+            .text(names.get(o.code) || o.code);
+    });
+
     if (plan.yearLine) scrollyYear(chart, x, h, plan.yearLine.year, plan.yearLine.label, plan.yearLine.show);
 
     watchSteps(article);
