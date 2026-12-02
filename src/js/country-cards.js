@@ -39,7 +39,7 @@ function cardEl(tag, className, text) {
 /** "Rank 4 of 8", or the reason there is no rank. */
 function cardRankText(card) {
     if (card.v === null) return "";
-    if (card.indicator.direction === "none") return "Not ranked";
+    if (card.indicator.direction === "none") return "not ranked";
     if (card.rank === null) {
         return `Only ${card.n} ${card.n === 1 ? "country" : "countries"} reporting, not enough to rank`;
     }
@@ -92,9 +92,11 @@ function buildCountryCard(card, countryCode, onSelect) {
         if (gap) btn.appendChild(cardEl("span", "country-card-gap", gap));
         if (card.rep) btn.appendChild(cardEl("span", "country-card-rep", "Value repeated for 3+ years"));
     } else {
-        btn.appendChild(cardEl("span", "country-card-value", "no data"));
+        // "no data before 2013" reads as one phrase; a country with no value at all says so.
+        btn.appendChild(cardEl("span", "country-card-value",
+            card.noDataBefore ? `no data before ${card.noDataBefore}` : "no data"));
         btn.appendChild(cardEl("span", "country-card-unit",
-            card.noDataBefore ? `before ${card.noDataBefore}` : "for this country"));
+            card.noDataBefore ? ind.unit : `${ind.unit}, none for this country`));
     }
 
     btn.addEventListener("click", () => onSelect(ind.id));
