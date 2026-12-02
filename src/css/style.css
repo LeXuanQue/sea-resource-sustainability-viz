@@ -603,17 +603,6 @@ svg.chart {
   font-size: 1.5rem;
   line-height: 1.25;
 }
-
-.story-heading::before {    /* short accent rule above the heading, as in Figure 1 */
-  content: "";
-  display: block;
-  width: 48px;
-  height: 4px;
-  margin-bottom: 16px;
-  border-radius: 2px;
-  background: var(--color-vn);
-}
-
 .story-text {
   margin: 12px 0 0;
   line-height: 1.65;
@@ -701,10 +690,10 @@ svg.chart {
 .scrolly .step .story-text { margin: 0; font-size: 1.375rem; line-height: 1.5; }
 
 /* Progress dots: how far through the story the reader is */
-.scrolly-progress {
+.scrolly-progress {           /* above the heading, in place of a decorative rule */
   display: flex;
   gap: 8px;
-  margin: 28px 0 0;
+  margin: 0 0 16px;
   padding: 0;
   list-style: none;
 }
