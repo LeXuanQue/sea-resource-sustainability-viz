@@ -8,7 +8,9 @@
 //   );
 //
 // data = { year, country: {code, name}, cards: [{ indicator, group, year, v, rep, n, median,
-//          rank, verdict, gap, active }] }
+//          rank, verdict, gap, noDataBefore, active }] }
+//        year is the card's own year (latest year with a value up to the slider year).
+//        When v is null, noDataBefore is the country's first year with a value (null if none).
 //        This is the shape getCardData() builds in main.js. median, rank, verdict and gap come
 //        from snapshot.json and are shown as given, never recomputed here.
 // options = { onSelect: function(indicatorId) }
@@ -17,7 +19,7 @@
 // chart-utils.js and before main.js.
 
 const CARD_VN_CODE = "VNM";
-const CARD_REP_FADE_MAX = 0.3;   // fade repeated values only when repShare <= 0.3 (data/README.md)
+const CARD_REP_FADE_MAX = 0.5;   // fade repeated values only when repShare <= 0.5 (data/README.md)
 
 // Same wording as the bar chart tooltip, plus a glyph so the verdict never relies on color.
 const CARD_VERDICT = {
@@ -38,7 +40,9 @@ function cardEl(tag, className, text) {
 function cardRankText(card) {
     if (card.v === null) return "";
     if (card.indicator.direction === "none") return "Not ranked";
-    if (card.rank === null) return "Too few countries to rank";
+    if (card.rank === null) {
+        return `Only ${card.n} ${card.n === 1 ? "country" : "countries"} reporting, not enough to rank`;
+    }
     return `Rank ${card.rank} of ${card.n}`;
 }
 
@@ -89,7 +93,8 @@ function buildCountryCard(card, countryCode, onSelect) {
         if (card.rep) btn.appendChild(cardEl("span", "country-card-rep", "Value repeated for 3+ years"));
     } else {
         btn.appendChild(cardEl("span", "country-card-value", "no data"));
-        btn.appendChild(cardEl("span", "country-card-unit", `for ${card.year}`));
+        btn.appendChild(cardEl("span", "country-card-unit",
+            card.noDataBefore ? `before ${card.noDataBefore}` : "for this country"));
     }
 
     btn.addEventListener("click", () => onSelect(ind.id));
