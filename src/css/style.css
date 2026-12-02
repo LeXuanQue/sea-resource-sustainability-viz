@@ -466,7 +466,11 @@ svg.chart {
   font-variant-numeric: tabular-nums;
 }
 
-.country-card-nodata .country-card-value { color: var(--color-muted); }
+.country-card-nodata .country-card-value {
+  color: var(--color-muted);
+  font-size: 1.125rem;   /* a phrase, not a number */
+  line-height: 1.3;
+}
 
 .country-card-unit,
 .country-card-rank,
