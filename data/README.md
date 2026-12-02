@@ -205,7 +205,8 @@ cards from `kpis`.
 {
   "meta": {"country": "VNM", "source": "...", "accessed": "2026-10-02", "generatedBy": "scripts/build_story.py"},
   "kpis": {
-    "forest": {"value": 18.4, "unit": "pts", "verdict": "better", "years": [1990, 2022]}
+    "forest": {"value": 18.4, "unit": "pts", "verdict": "better", "years": [1990, 2022],
+               "from": 28.8, "to": 47.2, "place": "biggest gain of the 8"}
   },
   "keys": {"forest_change": 18.4, "renewable_elec_rank": 4},
   "sources": {"eria_biomass_1990": "ERIA (2019), Chapter 15 ..."}
@@ -215,6 +216,14 @@ cards from `kpis`.
 - `kpis`: `forest`, `renewable`, `protected`. `.kpi-value` shows `value` with `unit`,
   `.kpi-badge` shows `verdict`, `.kpi-detail` shows `years`: two items are a range
   (`1990–2022`), one item is a single year (`protected`: `2023`).
+  `from` and `to` (changes) are Viet Nam's start and end values, shown as `28.8% → 47.2%`;
+  `median` (levels) is the regional median of that year. `place` is Viet Nam's place
+  among the 8 countries in words (`biggest gain of the 8`); for a change, each country's
+  own change is compared, from its first year with data (Cambodia's renewable energy
+  starts in 1995).
+- Words and counts for the scroll steps: `*_place` (as above), `renewable_elec_rank_ord`
+  (`4th`), `protected_top_name`, `protected_top_val` (the country protecting the most)
+  and `protected_top_times` (its share divided by Viet Nam's, rounded half-up).
 - `keys`: numbers are plain JSON numbers, already rounded. Changes and gaps
   (`*_change`, `*_gap_*`) and `kpis.*.value` are signed: a negative value already
   carries its minus sign, and `story.js` adds `+` in front of a positive change or gap
@@ -229,6 +238,8 @@ cards from `kpis`.
 | `forest_change` | 2022 minus 1990, percentage points |
 | `forest_median_1990`, `forest_median_2022` | Regional median in that year |
 | `forest_verdict` | Viet Nam verdict in 2022 |
+| `forest_level_year` | First year from which Viet Nam stays level or better than the median through 2022 |
+| `forest_cross_year` | First year from which Viet Nam stays above the median (gap > 0) through 2022 |
 | `renewable_val_1990`, `renewable_val_2021` | Viet Nam renewable energy, % of final energy |
 | `renewable_change` | 2021 minus 1990, percentage points |
 | `renewable_gap_2010`, `renewable_gap_2021` | Gap to the regional median in that year |

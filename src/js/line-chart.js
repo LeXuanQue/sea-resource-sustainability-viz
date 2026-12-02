@@ -14,6 +14,8 @@
 //   endLabels: true writes the name and last value of Viet Nam, the selected country and the
 //              median at the end of their lines, instead of relying on the legend (story charts)
 //
+// Returns { chart, x, y } (the plot group and its scales), or null when there is no data.
+//
 // Requires d3 v7, chart-utils.js and state.js (DEFAULT_COUNTRY, countryByCode).
 
 /** Display name of a country code. */
@@ -69,7 +71,8 @@ function lcNote(data) {
 function drawLineChart(svgEl, data, options = {}) {
     const ind = data.indicator;
     const selected = options.selected ?? data.country;
-    const margin = { top: 28, right: options.endLabels ? 170 : 24, bottom: 40, left: 64 };
+    // endLabels (story charts): more room on the right for the labels, and above for the unit.
+    const margin = { top: options.endLabels ? 48 : 28, right: options.endLabels ? 170 : 24, bottom: 40, left: 64 };
     const { chart, boundedWidth: w, boundedHeight: h } =
         createChartFrame(svgEl, 800, 420, margin);
 
@@ -87,7 +90,7 @@ function drawLineChart(svgEl, data, options = {}) {
     if (values.length === 0) {
         chart.append("text").attr("x", w / 2).attr("y", h / 2)
             .attr("text-anchor", "middle").text("no data");
-        return;
+        return null;
     }
 
     const x = d3.scaleLinear().domain(ind.years).range([0, w]);
@@ -104,7 +107,7 @@ function drawLineChart(svgEl, data, options = {}) {
     chart.append("g").attr("class", "axis")
         .call(d3.axisLeft(y).ticks(5).tickFormat(v => formatNumber(v, ind)));
     chart.append("text").attr("class", "axis-title")
-        .attr("x", -margin.left + 8).attr("y", -12)
+        .attr("x", -margin.left + 8).attr("y", -margin.top + 18)
         .attr("fill", "currentColor")
         .text(ind.unit);
 
@@ -161,6 +164,9 @@ function drawLineChart(svgEl, data, options = {}) {
         labelled.push(["median", "end-label-median", "Regional median", data.median]);
         lcEndLabels(chart, labelled, x, y, ind);
     }
+
+    // The scroll story (scrolly.js) adds its own marks on top, on the same scales.
+    return { chart, x, y };
 }
 
 /** "47.2%" for % units (the full unit is above the y axis), else the number alone. */

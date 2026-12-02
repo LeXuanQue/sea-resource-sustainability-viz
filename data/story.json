@@ -13,7 +13,10 @@
       "years": [
         1990,
         2022
-      ]
+      ],
+      "from": 28.8,
+      "to": 47.2,
+      "place": "biggest gain of the 8"
     },
     "renewable": {
       "value": -51.7,
@@ -22,7 +25,10 @@
       "years": [
         1990,
         2021
-      ]
+      ],
+      "from": 75.9,
+      "to": 24.2,
+      "place": "biggest fall of the 8"
     },
     "protected": {
       "value": 2.9,
@@ -30,7 +36,9 @@
       "verdict": "worse",
       "years": [
         2023
-      ]
+      ],
+      "median": 7.1,
+      "place": "lowest of the 8"
     }
   },
   "keys": {
@@ -40,6 +48,8 @@
     "forest_median_1990": 61.2,
     "forest_median_2022": 45.6,
     "forest_verdict": "better",
+    "forest_level_year": 2017,
+    "forest_cross_year": 2020,
     "renewable_val_1990": 75.9,
     "renewable_val_2021": 24.2,
     "renewable_change": -51.7,
@@ -59,7 +69,14 @@
     "threshold_pct": 3,
     "threshold_floor_pct": 1,
     "threshold_floor_gni": 0.5,
-    "energy_intensity_pct": 3
+    "energy_intensity_pct": 3,
+    "forest_place": "biggest gain of the 8",
+    "renewable_place": "biggest fall of the 8",
+    "protected_place": "lowest of the 8",
+    "renewable_elec_rank_ord": "4th",
+    "protected_top_name": "Cambodia",
+    "protected_top_val": 31.8,
+    "protected_top_times": 11
   },
   "sources": {
     "eria_biomass_1990": "ERIA (2019), Chapter 15 Sustainable Energy Supply, https://www.eria.org/uploads/19_ch_15-Sustainable-Energy-Supply.pdf",

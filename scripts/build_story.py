@@ -48,6 +48,12 @@ def to_number(d):
     return int(d) if d == d.to_integral_value() else float(d)
 
 
+def ordinal(n):
+    """1 -> "1st", 4 -> "4th", 12 -> "12th"."""
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
 def main():
     values = load("values.json")
     snapshot = load("snapshot.json")
@@ -70,6 +76,20 @@ def main():
         q = Decimal(1).scaleb(-ind_by_id[ind_id]["decimals"])
         diff = Decimal(str(value(ind_id, y1))) - Decimal(str(value(ind_id, y0)))
         return to_number(diff.quantize(q, rounding=ROUND_HALF_UP))
+
+    def first_year_holding(ind_id, y0, y1, test):
+        """First year from which test(country entry) holds every year up to y1."""
+        found = None
+        for y in range(y0, y1 + 1):
+            block = snapshot[ind_id]["years"].get(str(y))
+            ok = block is not None and block["n"] >= 3 and test(block["countries"][COUNTRY])
+            if ok and found is None:
+                found = y
+            elif not ok:
+                found = None
+        if found is None:
+            raise SystemExit(f"{ind_id}: no year from which the condition holds")
+        return found
 
     def threshold_keys():
         rules = {i["id"]: i["verdict"] for i in values["indicators"] if i["verdict"]}
@@ -105,6 +125,10 @@ def main():
         "forest_median_1990": f90["median"],
         "forest_median_2022": f22["median"],
         "forest_verdict": f22c["verdict"],
+        # Scroll steps of block 1: from when Viet Nam stays level or better, and above the median
+        "forest_level_year": first_year_holding("forest_area", 1990, 2022,
+                                                lambda c: c["verdict"] in ("level", "better")),
+        "forest_cross_year": first_year_holding("forest_area", 1990, 2022, lambda c: c["gap"] > 0),
         # Block 2: renewable energy
         "renewable_val_1990": value("renewable_energy", 1990),
         "renewable_val_2021": value("renewable_energy", 2021),
@@ -126,13 +150,77 @@ def main():
         **threshold_keys(),
     }
 
+    names = {c["code"]: c["name"] for c in values["countries"]}
+
+    def rounded(ind_id, x):
+        q = Decimal(1).scaleb(-ind_by_id[ind_id]["decimals"])
+        return to_number(Decimal(str(x)).quantize(q, rounding=ROUND_HALF_UP))
+
+    def change_strip(ind_id, y0, y1):
+        """Each country's change y0 -> y1; a country starting later counts from its first year."""
+        out = []
+        for c in names:
+            end = row.get((ind_id, c, y1))
+            start_year = next((y for y in range(y0, y1) if row.get((ind_id, c, y)) is not None), None)
+            if end is None or start_year is None:
+                continue
+            item = {"c": c, "name": names[c],
+                    "v": rounded(ind_id, Decimal(str(end)) - Decimal(str(row[(ind_id, c, start_year)])))}
+            if start_year != y0:
+                item["from"] = start_year
+            out.append(item)
+        return out
+
+    def level_strip(ind_id, year):
+        return [{"c": c, "name": names[c], "v": row[(ind_id, c, year)]}
+                for c in names if row.get((ind_id, c, year)) is not None]
+
+    def place(strip, kind):
+        """Where Viet Nam sits among the countries, in words."""
+        vals = sorted(d["v"] for d in strip)
+        vn = next(d["v"] for d in strip if d["c"] == COUNTRY)
+        n = len(strip)
+        if kind == "change" and vn == vals[-1] and vn > 0:
+            return f"biggest gain of the {n}"
+        if kind == "change" and vn == vals[0] and vn < 0:
+            return f"biggest fall of the {n}"
+        if kind == "level" and vn == vals[0]:
+            return f"lowest of the {n}"
+        if kind == "level" and vn == vals[-1]:
+            return f"highest of the {n}"
+        return f"{ordinal(sorted(vals, reverse=True).index(vn) + 1)} of the {n}"
+
+    forest_strip = change_strip("forest_area", 1990, 2022)
+    renew_strip = change_strip("renewable_energy", 1990, 2021)
+    protect_strip = level_strip("protected_areas", 2023)
+
+    # Viet Nam's place among the 8, in words, for the hero and the story steps
+    keys["forest_place"] = place(forest_strip, "change")
+    keys["renewable_place"] = place(renew_strip, "change")
+    keys["protected_place"] = place(protect_strip, "level")
+    keys["renewable_elec_rank_ord"] = ordinal(keys["renewable_elec_rank"])
+    # Block 3, last step: the country protecting the most, and how many times Viet Nam's share
+    top = max(protect_strip, key=lambda d: d["v"])
+    keys["protected_top_name"] = top["name"]
+    keys["protected_top_val"] = top["v"]
+    keys["protected_top_times"] = to_number(
+        (Decimal(str(top["v"])) / Decimal(str(keys["protected_val_2023"]))).quantize(Decimal(1), rounding=ROUND_HALF_UP))
+
+    # Hero KPIs. from/to: Viet Nam's start and end values (changes); median: the regional
+    # median (levels); place: Viet Nam's place among the 8 countries, in words.
     kpis = {
         "forest": {"value": keys["forest_change"], "unit": "pts",
-                   "verdict": keys["forest_verdict"], "years": [1990, 2022]},
+                   "verdict": keys["forest_verdict"], "years": [1990, 2022],
+                   "from": keys["forest_val_1990"], "to": keys["forest_val_2022"],
+                   "place": keys["forest_place"]},
         "renewable": {"value": keys["renewable_change"], "unit": "pts",
-                      "verdict": keys["renewable_verdict"], "years": [1990, 2021]},
+                      "verdict": keys["renewable_verdict"], "years": [1990, 2021],
+                      "from": keys["renewable_val_1990"], "to": keys["renewable_val_2021"],
+                      "place": keys["renewable_place"]},
         "protected": {"value": keys["protected_val_2023"], "unit": "%",
-                      "verdict": keys["protected_verdict"], "years": [2023]},
+                      "verdict": keys["protected_verdict"], "years": [2023],
+                      "median": keys["protected_median_2023"],
+                      "place": keys["protected_place"]},
     }
 
     story = {

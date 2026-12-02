@@ -26,7 +26,7 @@
   --color-muted: #5f6368;
   --color-border: #e2e2dd;
 
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: Montserrat, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --radius: 8px;
   --gap: 16px;
   --page-width: 1100px;
@@ -515,7 +515,39 @@ svg.chart {
 
 #country-note { margin-top: var(--gap); }
 
-/* ---------- Hero: one-line answer and KPI numbers (Figure 1, src/js/story.js) ---------- */
+/* ---------- Hero: one-line answer and KPI numbers (Figure 1, src/js/story.js) ----------
+   The hero is a scroll story too: its stage stays on screen while the triggers scroll
+   underneath, and each step fades in one more part ([data-reveal], set by scrolly.js). */
+.hero-stage {                /* the hero fills the first screen */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px 0 32px;
+}
+
+/* Intro motion (story.js, playHero): the answer fades in after the title, then each KPI
+   rises in; its number counts up while Viet Nam's dot slides into place. */
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+.js .hero-answer { animation: hero-in 0.7s ease 0.35s both; }
+.js .kpi {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.2, .7, .2, 1);
+}
+.js .kpi.is-in { opacity: 1; transform: none; }
+.js .lead-in, .js .kpi-note { animation: hero-in 0.7s ease 3s both; }
+
+/* One plain line under the KPI label: start and end, and Viet Nam's place among the 8 */
+.kpi-range {
+  font-size: 0.9375rem;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .hero-answer {
   margin: 16px 0 0;
   max-width: 62ch;
@@ -549,7 +581,7 @@ svg.chart {
 }
 
 .kpi-value {
-  font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem);
+  font-size: clamp(2.5rem, 1.6rem + 3vw, 4rem);
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.01em;
@@ -577,6 +609,7 @@ svg.chart {
 /* ---------- Story blocks (M10, Figure 1): chart left, text right ---------- */
 .story {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* keeps the wide scroll blocks centred, not stretching the track */
   gap: 56px;
   margin-top: 48px;
 }
@@ -603,17 +636,6 @@ svg.chart {
   font-size: 1.5rem;
   line-height: 1.25;
 }
-
-.story-heading::before {    /* short accent rule above the heading, as in Figure 1 */
-  content: "";
-  display: block;
-  width: 48px;
-  height: 4px;
-  margin-bottom: 16px;
-  border-radius: 2px;
-  background: var(--color-vn);
-}
-
 .story-text {
   margin: 12px 0 0;
   line-height: 1.65;
@@ -640,6 +662,196 @@ svg.chart {
 }
 
 .story-source a { color: inherit; }
+
+/* ---------- Scroll story (src/js/scrolly.js) ----------
+   The stage (chart and text) is sticky and fills the window while the empty triggers
+   scroll underneath it. The article's data-step says which step is current: its text
+   fades in in place, and the rules below show one more layer of the chart. The stage is
+   wider than the page column so the chart can be large. data-step="all" shows everything. */
+.story-block.scrolly {
+  display: block;
+  position: relative;
+  width: min(1240px, 100vw - 80px);
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+
+.scrolly-stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 2.8fr) minmax(300px, 1fr);
+  gap: 48px;
+  align-items: center;
+  height: 100vh;
+}
+
+.scrolly-stage .story-figure { width: 100%; }
+
+.scrolly-text { min-width: 0; padding-right: 8px; }
+.scrolly-text .story-heading { font-size: 1.375rem; line-height: 1.3; }
+
+/* One big number per step, the sentence underneath explains it */
+.step-figure {                /* same style and colour as the hero KPI numbers (Figure 1); the
+                                chart, not the number, shows whose value it is */
+  margin: 0 0 8px;
+  font-size: clamp(2.75rem, 1.9rem + 2.6vw, 4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+/* Small label for a step whose number is not drawn in the chart beside it */
+.step-aside {
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* One-line glossary under the hero KPIs */
+.kpi-note { margin: 20px 0 0; font-size: 0.8125rem; color: var(--color-muted); }
+
+/* Names of the highest and lowest grey lines, so touch screens need no hover */
+.scrolly svg .scrolly-extreme { opacity: 0; transition: opacity 0.6s ease; font-size: 15px; fill: var(--color-muted); }
+.scrolly.show-others svg .scrolly-extreme { opacity: 1; }
+
+.step-figure.is-pair { white-space: nowrap; font-size: clamp(2rem, 1.4rem + 1.8vw, 2.75rem); }
+.step-figure.is-words { font-size: clamp(2rem, 1.4rem + 1.8vw, 2.75rem); }
+.step-figure.is-words::first-letter { text-transform: uppercase; }
+
+
+.scrolly-track {
+  position: relative;
+  margin-top: -100vh;          /* triggers run underneath the stage, not after it */
+  pointer-events: none;        /* the chart under them stays hoverable */
+}
+
+.scrolly-trigger { height: 85vh; }
+.scrolly-trigger:last-child { height: 60vh; }
+
+/* Text: all steps sit in the same place; only the current one is visible */
+.scrolly-steps {
+  display: grid;
+  margin-top: 20px;
+}
+
+.scrolly-steps .step {
+  grid-area: 1 / 1;            /* stacked on top of each other */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;   /* the old step leaves fast */
+}
+
+.scrolly-steps .step.is-active,
+.scrolly[data-step="all"] .scrolly-steps .step {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.5s ease 0.2s, visibility 0s;          /* the new one comes after it */
+}
+
+.scrolly .step .story-text { margin: 0; font-size: 1.25rem; line-height: 1.5; }
+
+/* Lines only, no point markers: the dots stay as invisible hover targets */
+.scrolly svg .dot:not(.dot-single) { opacity: 0 !important; }   /* isolated years stay as dots (Phương's spec) */
+.scrolly svg .line:not(.line-vn) { stroke-width: 1.5px; }
+.scrolly svg .line-vn { stroke-width: 4px; }
+
+/* Viet Nam's line draws itself in at its step (data-line) */
+.scrolly svg .line-vn {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.6s cubic-bezier(.4, 0, .2, 1);
+}
+.scrolly.show-line svg .line-vn { stroke-dashoffset: 0; }
+
+/* Progress dots: how far through the story the reader is */
+.scrolly-progress {           /* above the heading, in place of a decorative rule */
+  display: flex;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.scrolly-progress li {
+  width: 28px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-border);
+  transition: background 0.4s;
+}
+
+.scrolly-progress li.is-done { background: var(--color-vn); }
+
+/* Chart layers, hidden until their step */
+.scrolly svg .line:not(.line-vn):not(.line-selected),
+.scrolly svg .dot:not(.dot-vn),
+.scrolly svg .median-line,
+.scrolly svg .end-label,
+.scrolly svg .scrolly-mark {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+/* Layers, from the step given on the article (scrolly.js adds show-*) */
+.scrolly.show-others svg .line:not(.line-vn):not(.line-selected),
+.scrolly.show-others svg .end-label-vn {
+  opacity: 1;
+  pointer-events: auto;
+}
+.scrolly.show-others svg .dot:not(.dot-vn):not(.median-dot) { pointer-events: auto; }
+
+.scrolly.show-median svg .median-line,
+.scrolly.show-median svg .median-dot { opacity: 1; pointer-events: auto; }
+
+.scrolly.show-median-label svg .end-label-median,
+.scrolly svg .bar-median-label { opacity: 0; transition: opacity 0.6s ease; }
+.scrolly.show-median-label svg .end-label-median,
+.scrolly.show-median-label svg .bar-median-label { opacity: 1; }
+
+/* Bar story: at the focus step only Viet Nam and the focus country stay strong */
+.scrolly svg .bar-row { transition: opacity 0.6s ease; }
+.scrolly.show-focus svg .bar-row:not(.is-focus):not([data-code="VNM"]) { opacity: 0.3; }
+
+/* Step marks: shown only in the steps listed in their data-show */
+.scrolly[data-step="1"] svg .scrolly-mark[data-show~="1"],
+.scrolly[data-step="2"] svg .scrolly-mark[data-show~="2"],
+.scrolly[data-step="3"] svg .scrolly-mark[data-show~="3"],
+.scrolly[data-step="4"] svg .scrolly-mark[data-show~="4"],
+.scrolly[data-step="5"] svg .scrolly-mark[data-show~="5"] { opacity: 1; }
+
+/* Viet Nam's last mark waits until the line has reached it */
+.scrolly svg .scrolly-mark.is-end { transition-delay: 1.2s; }
+
+.scrolly-mark circle { fill: var(--color-surface); stroke-width: 3px; }
+.scrolly-mark text { font-family: var(--font-body); font-size: 22px; font-weight: 700; }
+.scrolly-vn circle { stroke: var(--color-vn); }
+.scrolly-vn text { fill: var(--color-vn); }
+.scrolly-median circle { stroke: var(--color-median); }
+.scrolly-median text { fill: var(--color-text); }
+.scrolly-year line { stroke: var(--color-text); stroke-width: 1.5px; stroke-dasharray: 3 4; }
+.scrolly-year text { fill: var(--color-text); font-size: 18px; }
+
+/* White halo behind text drawn over lines, so labels never sit on a line unreadably */
+.scrolly-mark text,
+.end-label text,
+.story-chart .axis-title {
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .hero-answer, .js .lead-in, .js .kpi-note { animation: none; }
+  .js .kpi { opacity: 1; transform: none; transition: none; }
+  .scrolly-steps .step,
+  .scrolly svg * { transition: none !important; }
+}
 
 /* Labels written at the end of the story lines (drawLineChart endLabels) */
 .end-label text { font-family: var(--font-body); font-size: 18px; }
@@ -702,6 +914,8 @@ svg.chart {
 
 /* ---------- Small screens ---------- */
 @media (max-width: 860px) {
+  .hero-stage { min-height: 0; }   /* phone: the hero is taller than one screen anyway */
+
   .controls {
     grid-template-columns: 1fr 1fr;
   }
@@ -719,6 +933,18 @@ svg.chart {
     grid-template-columns: 1fr;
     gap: 16px;
   }
+
+  /* Phone: chart on top, current step's text underneath, both inside the sticky stage */
+  .story-block.scrolly { width: 100%; margin-left: 0; transform: none; }
+
+  .scrolly-stage {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-content: center;
+  }
+
+  .scrolly .step .story-text { font-size: 1.0625rem; }
+  .step-figure { font-size: 2.5rem; }
 
   .story-body { order: -1; }
 }
