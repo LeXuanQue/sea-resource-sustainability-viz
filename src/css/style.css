@@ -734,7 +734,10 @@ svg.chart {
 }
 
 .scrolly-trigger { height: 85vh; }
-.scrolly-trigger:last-child { height: 60vh; }
+/* The last step stays on screen as long as the others: a step shows from when its trigger
+   crosses the middle of the window, and the stage leaves when the track ends, so the last
+   trigger needs 85vh + half a window */
+.scrolly-trigger:last-child { height: 135vh; }
 
 /* Text: all steps sit in the same place; only the current one is visible */
 .scrolly-steps {
