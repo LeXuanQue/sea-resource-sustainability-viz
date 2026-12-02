@@ -15,6 +15,9 @@
 
 const STORY_COUNTRY = "VNM";
 
+// KPI badge text: glyph and words, so the verdict never relies on color (Phương's spec, section 3).
+const KPI_BADGE = { better: "▲ better vs region", worse: "▼ worse vs region", level: "● level with region" };
+
 // Keys whose value is a change or a gap: shown with a sign, "+18.4" or "−51.7" (data/README.md).
 const STORY_SIGNED = /(_change|_gap_\d{4})$/;
 
@@ -57,7 +60,7 @@ function fillKpis(kpis) {
         if (!card) return;
         card.querySelector(".kpi-value").textContent = kpiValueText(kpi);
         const badge = card.querySelector(".kpi-badge");
-        badge.textContent = kpi.verdict;
+        badge.textContent = KPI_BADGE[kpi.verdict] || kpi.verdict;
         badge.dataset.verdict = kpi.verdict;
         const years = kpi.years;
         card.querySelector(".kpi-detail").textContent =
@@ -75,7 +78,8 @@ function drawStoryCharts() {
         const svg = document.querySelector(sel);
         if (!svg || typeof drawLineChart !== "function") return;
         const s = { indicator, country: STORY_COUNTRY };
-        drawLineChart(svg, getLineData(s, indById[indicator]), { selected: STORY_COUNTRY, note: false });
+        drawLineChart(svg, getLineData(s, indById[indicator]),
+            { selected: STORY_COUNTRY, note: false, endLabels: true });
     });
 
     const barSvg = document.querySelector("#story-protected-chart");

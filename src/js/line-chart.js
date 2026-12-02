@@ -8,8 +8,11 @@
 //   median: [{y, v, n}],             // v is null when n < 3
 //   fadeRep, repShare                // fade repeated values only if repShare <= 0.5
 // }
-// options = { selected, note }       // selected country code; note: false leaves #chart-trend-note alone
-//                                    // (the story charts pass note: false, see story.js)
+// options = { selected, note, endLabels }
+//   selected:  selected country code
+//   note:      false leaves #chart-trend-note alone (the story charts pass note: false)
+//   endLabels: true writes the name and last value of Viet Nam, the selected country and the
+//              median at the end of their lines, instead of relying on the legend (story charts)
 //
 // Requires d3 v7, chart-utils.js and state.js (DEFAULT_COUNTRY, countryByCode).
 
@@ -66,7 +69,7 @@ function lcNote(data) {
 function drawLineChart(svgEl, data, options = {}) {
     const ind = data.indicator;
     const selected = options.selected ?? data.country;
-    const margin = { top: 28, right: 24, bottom: 40, left: 64 };
+    const margin = { top: 28, right: options.endLabels ? 170 : 24, bottom: 40, left: 64 };
     const { chart, boundedWidth: w, boundedHeight: h } =
         createChartFrame(svgEl, 800, 420, margin);
 
@@ -149,4 +152,47 @@ function drawLineChart(svgEl, data, options = {}) {
     drawSeries(data.median, { line: "median-line", dot: "dot median-dot" }, false, medianTip);
     drawCountry(DEFAULT_COUNTRY);
     if (selected !== DEFAULT_COUNTRY) drawCountry(selected);
+
+    if (options.endLabels) {
+        const labelled = [[DEFAULT_COUNTRY, "end-label-vn", lcName(DEFAULT_COUNTRY), data.series[DEFAULT_COUNTRY]]];
+        if (selected !== DEFAULT_COUNTRY) {
+            labelled.push([selected, "end-label-selected", lcName(selected), data.series[selected]]);
+        }
+        labelled.push(["median", "end-label-median", "Regional median", data.median]);
+        lcEndLabels(chart, labelled, x, y, ind);
+    }
+}
+
+/** "47.2%" for % units (the full unit is above the y axis), else the number alone. */
+function lcShortValue(v, ind) {
+    return formatNumber(v, ind) + (ind.unit.startsWith("%") ? "%" : "");
+}
+
+/**
+ * Name and last value at the end of each labelled line. Labels closer than one label
+ * height are pushed apart, and a short leader joins each label to its point.
+ */
+function lcEndLabels(chart, labelled, x, y, ind) {
+    const LABEL_H = 44;
+    const items = labelled
+        .map(([key, cls, name, rows]) => {
+            const last = rows.filter(d => d.v !== null).pop();
+            return last ? { cls, name, d: last, py: y(last.v), ly: y(last.v) } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.py - b.py);
+    for (let i = 1; i < items.length; i++) {
+        items[i].ly = Math.max(items[i].ly, items[i - 1].ly + LABEL_H);
+    }
+    const lx = x.range()[1] + 16;
+    items.forEach(it => {
+        const g = chart.append("g").attr("class", `end-label ${it.cls}`);
+        g.append("line").attr("class", "end-label-leader")
+            .attr("x1", x(it.d.y) + 5).attr("y1", it.py)
+            .attr("x2", lx - 4).attr("y2", it.ly);
+        const text = g.append("text").attr("x", lx).attr("y", it.ly - 4);
+        text.append("tspan").attr("class", "end-label-name").text(it.name);
+        text.append("tspan").attr("class", "end-label-value")
+            .attr("x", lx).attr("dy", 19).text(`${lcShortValue(it.d.v, ind)}, ${it.d.y}`);
+    });
 }
