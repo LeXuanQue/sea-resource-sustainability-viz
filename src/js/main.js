@@ -237,6 +237,11 @@ function render(s) {
     syncControls(s, ind);
 
     $("#chart-title").textContent = `${ind.name}, ${s.year}`;
+    // Sort order of the ranking, said above the chart: best is at the top, which means the
+    // smallest values first when lower is better.
+    $("#chart-region-subtitle").textContent = ind.direction === "none"
+        ? "Not ranked · largest value at top"
+        : `▲ Best at top · ${ind.direction === "lower" ? "lower" : "higher"} is better`;
     const note = buildNote(ind, s, snap);
     $("#chart-note").textContent = note.text;
     $("#chart-note").classList.toggle("chart-note-partial", note.partial);

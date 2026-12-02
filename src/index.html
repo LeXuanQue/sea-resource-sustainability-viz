@@ -183,8 +183,9 @@
     <!-- Explore section (Figure 2 of the proposal): three shared controls drive every chart below. -->
     <section id="explore" class="explore" aria-labelledby="explore-title">
     <h2 id="explore-title" class="explore-title">Now explore the rest yourself.</h2>
-    <p class="explore-lead">One indicator, one country, one year, shared by every chart below. Click a country to drill down, or a card to open that indicator.</p>
-    <!-- Control area. Hoàng Quân fills the options and wires these to the shared state. -->
+    <p class="explore-lead">One indicator, one country, one year, shared by everything below. Click a card to open an indicator, or a country in the ranking to drill down.</p>
+    <!-- Control area. Hoàng Quân fills the options and wires these to the shared state.
+         It stays at the top of the window while the explore section scrolls (style.css). -->
     <section id="controls" class="controls" aria-label="Controls">
       <div class="control control-indicator">
         <label for="indicator-select">Indicator</label>
@@ -209,6 +210,23 @@
         <select id="country-select" name="country"></select>
         <button id="btn-back" class="chip hidden" type="button">← Back to Viet Nam</button>
       </div>
+    </section>
+
+    <!-- M2 Country level: one card per indicator for the selected country and year.
+         country-cards.js fills the two lists, one per indicator group. Placed first in the
+         explore section: an overview of the country, and the way to pick an indicator. -->
+    <section id="country-level" class="country-level" aria-labelledby="country-title">
+      <header class="panel-header">
+        <h2 id="country-title"></h2>
+        <p id="country-subtitle" class="panel-subtitle" aria-live="polite"></p>
+      </header>
+
+      <h3 id="country-group-resource-title" class="cards-group-title">Natural resources</h3>
+      <ul id="country-cards-resource" class="cards" aria-labelledby="country-group-resource-title"></ul>
+
+      <h3 id="country-group-energy-title" class="cards-group-title">Energy</h3>
+      <ul id="country-cards-energy" class="cards" aria-labelledby="country-group-energy-title"></ul>
+
     </section>
 
     <ul id="legend" class="legend" aria-label="Color legend">
@@ -245,23 +263,8 @@
       </section>
     </div>
 
-    <!-- M2 Country level: one card per indicator for the selected country and year.
-         country-cards.js fills the two lists, one per indicator group. -->
-    <section id="country-level" class="country-level" aria-labelledby="country-title">
-      <header class="panel-header">
-        <h2 id="country-title"></h2>
-        <p id="country-subtitle" class="panel-subtitle" aria-live="polite"></p>
-      </header>
-
-      <h3 id="country-group-resource-title" class="cards-group-title">Natural resources</h3>
-      <ul id="country-cards-resource" class="cards" aria-labelledby="country-group-resource-title"></ul>
-
-      <h3 id="country-group-energy-title" class="cards-group-title">Energy</h3>
-      <ul id="country-cards-energy" class="cards" aria-labelledby="country-group-energy-title"></ul>
-
-      <!-- Level threshold sentence; numbers come from data/story.json.keys via story.js. -->
-      <p id="country-note" class="chart-note">Verdicts (better, worse, level) compare the country to the regional median (Viet Nam included). A country is level when its gap to the median is within <span data-key="threshold_pct"></span>% of the median or <span data-key="threshold_floor_pct"></span> point for % shares (<span data-key="threshold_floor_gni"></span> for % of GNI), whichever is larger. Energy intensity uses a <span data-key="energy_intensity_pct"></span>% relative threshold with no floor.</p>
-    </section>
+    <!-- Level threshold sentence; numbers come from data/story.json.keys via story.js. -->
+    <p id="country-note" class="chart-note">Verdicts (better, worse, level) compare the country to the regional median (Viet Nam included). A country is level when its gap to the median is within <span data-key="threshold_pct"></span>% of the median or <span data-key="threshold_floor_pct"></span> point for % shares (<span data-key="threshold_floor_gni"></span> for % of GNI), whichever is larger. Energy intensity uses a <span data-key="energy_intensity_pct"></span>% relative threshold with no floor.</p>
     </section>
   </main>
 

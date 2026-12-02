@@ -515,9 +515,7 @@ svg.chart {
 
 #country-note { margin-top: var(--gap); }
 
-/* ---------- Hero: one-line answer and KPI numbers (Figure 1, src/js/story.js) ----------
-   The hero is a scroll story too: its stage stays on screen while the triggers scroll
-   underneath, and each step fades in one more part ([data-reveal], set by scrolly.js). */
+/* ---------- Hero: one-line answer and KPI numbers (Figure 1, src/js/story.js) ---------- */
 .hero-stage {                /* the hero fills the first screen */
   display: flex;
   flex-direction: column;
@@ -880,6 +878,39 @@ svg.chart {
   color: var(--color-muted);
 }
 
+/* Controls stay at the top of the window while the explore section scrolls, so a new
+   indicator, year or country can be picked without scrolling back up. */
+.explore .controls {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 12px 0;
+  background: var(--color-band);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Cards come first and are compact: an overview of the country and the indicator picker */
+.explore .cards { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.explore .country-card { padding: 10px 12px; }
+.explore .country-card-value { font-size: 1.25rem; }
+.explore .country-card-gap { display: none; }   /* the exact gap is in the bar tooltip */
+
+/* Wide screens: the explore content uses more width and the two charts sit side by side,
+   so the ranking and the trend for the same choice are on screen together. Chart text is
+   set larger in viewBox units because each chart is drawn smaller. */
+@media (min-width: 1100px) {
+  .explore { padding-inline: max(32px, calc(50vw - 680px)); }
+  .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .charts svg.chart { max-width: none; }
+  .charts .chart .axis text,
+  .charts .bar-chart .axis text,
+  .charts .bar-chart .bar-median-label,
+  .charts .bar-chart .bar-axis-title,
+  .charts .bar-chart .bar-nodata-text { font-size: 19px; }
+  .charts .bar-chart text { font-size: 21px; }
+  .charts .end-label text { font-size: 21px; }
+}
+
 /* ---------- Tooltip (positioned by showTooltip() in chart-utils.js) ---------- */
 #tooltip {
   position: absolute;
@@ -914,6 +945,8 @@ svg.chart {
 
 /* ---------- Small screens ---------- */
 @media (max-width: 860px) {
+  .explore .controls { position: static; border-bottom: 0; }   /* phone: too tall to pin */
+
   .hero-stage { min-height: 0; }   /* phone: the hero is taller than one screen anyway */
 
   .controls {
