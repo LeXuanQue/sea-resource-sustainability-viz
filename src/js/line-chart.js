@@ -106,14 +106,16 @@ function drawLineChart(svgEl, data, options = {}) {
     if (min === max) { min -= 1; max += 1; }
     const y = d3.scaleLinear().domain([min, max]).nice().range([h, 0]);
 
-    // Axes; the unit is written above the y axis. They slide from the previous scales.
+    // Axes; the unit is written above the y axis. Ticks slide only within the same indicator;
+    // a new indicator has another unit and range, so its axes fade in where they belong
+    // (sliding from the old scale would drop the new ticks in from far outside the chart).
     const sameIndicator = prev && prev.indicator === ind.id;
     chartAxisFrom(chart.append("g").attr("class", "axis").attr("transform", `translate(0,${h})`),
         sc => d3.axisBottom(sc).tickValues(sc.ticks(8).filter(Number.isInteger)).tickFormat(d3.format("d")),
-        prev ? prev.x : null, x, ms);
+        sameIndicator ? prev.x : null, x, ms);
     chartAxisFrom(chart.append("g").attr("class", "axis"),
-        sc => d3.axisLeft(sc).ticks(5).tickFormat(v => formatNumber(v, sc === y || sameIndicator ? ind : prev.ind, "kpi")),   // "2.5M" like the cards
-        prev ? prev.y : null, y, ms);
+        sc => d3.axisLeft(sc).ticks(5).tickFormat(v => formatNumber(v, ind, "kpi")),   // "2.5M" like the cards
+        sameIndicator ? prev.y : null, y, ms);
     chart.append("text").attr("class", "axis-title")
         .attr("x", -margin.left + 8).attr("y", -margin.top + 18)
         .attr("fill", "currentColor")
