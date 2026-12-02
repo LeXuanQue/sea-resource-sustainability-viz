@@ -41,8 +41,8 @@ SPEC = [
     ("resource_depletion",     "NY.ADJ.DRES.GN.ZS", "lower",  0.03, 0.5,  2, 1990, 2021),
     ("net_forest_depletion",   "NY.ADJ.DFOR.GN.ZS", "lower",  0.03, 0.5,  2, 1990, 2021),
     ("freshwater_withdrawals", "ER.H2O.FWTL.ZS",    "lower",  0.03, 1,    1, 1990, 2021),
-    ("energy_intensity",       "EG.EGY.PRIM.PP.KD", "lower",  0.03, 0,    1, 2000, 2022),
-    ("renewable_energy",       "EG.FEC.RNEW.ZS",    "higher", 0.03, 1,    1, 1990, 2022),
+    ("energy_intensity",       "EG.EGY.PRIM.PP.KD", "lower",  0.03, 0,    1, 2000, 2021),
+    ("renewable_energy",       "EG.FEC.RNEW.ZS",    "higher", 0.03, 1,    1, 1990, 2021),
     ("renewable_electricity",  "EG.ELC.RNEW.ZS",    "higher", 0.03, 1,    1, 1990, 2021),
     ("energy_use_per_person",  "EG.USE.PCAP.KG.OE", "none",   None, None, 0, 1990, 2022),
     ("fossil_fuel",            "EG.USE.COMM.FO.ZS", "lower",  0.03, 1,    1, 1990, 2022),
@@ -59,7 +59,7 @@ SPEC_SOURCE = "World Bank Sovereign ESG Data Framework"
 SPEC_ACCESSED = "2026-10-02"        # constant; confirmed CSV download date: 2026-10-02
 SPEC_MIN_N = 3                      # n < 3 means rank/verdict/gap are all null
 SPEC_MIN_N_LATEST_YEAR = 6          # latestYear: most recent year with >= 6/8 countries
-SPEC_TOTAL_ROWS_ALL_12 = 2776       # 347 years x 8 countries, when all 12 indicators run
+SPEC_TOTAL_ROWS_ALL_12 = 2760       # 345 years x 8 countries, when all 12 indicators run
 SPEC_REP_SHARE_DECIMALS = 3         # repShare rounded to 3 digits, half up
 
 

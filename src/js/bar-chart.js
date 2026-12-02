@@ -243,9 +243,11 @@ function drawBarChart(svgEl, data, options = {}) {
         const axisG = chart.append("g")
             .attr("class", "axis x-axis")
             .attr("transform", `translate(0, ${innerH})`);
+        // Counts in the cards' compact form ("800k"), other units as before
+        const compact = KPI_COMPACT_IDS.includes(ind.id);
         chartAxisFrom(axisG, sc => d3.axisBottom(sc)
                 .ticks(5)
-                .tickFormat(sc.tickFormat(5, ",~f"))
+                .tickFormat(compact ? (v => formatNumber(v, ind, "kpi")) : sc.tickFormat(5, ",~f"))
                 .tickSizeOuter(0),
             sameIndicator ? prev.x : null, x, ms);
 

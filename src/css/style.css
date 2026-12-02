@@ -478,14 +478,11 @@ svg.chart {
 .country-card-nodata .country-card-value { color: var(--color-nodata); }
 
 .country-card-unit,
-.country-card-rank,
-.country-card-gap,
-.country-card-rep {
+.country-card-rank {
   font-size: 0.8125rem;
   color: var(--color-muted);
 }
 
-.country-card-gap { font-variant-numeric: tabular-nums; }
 
 /* Verdict chip: the glyph and the words carry the meaning; color only reinforces it. */
 .country-card-verdict {
@@ -908,16 +905,33 @@ svg.chart {
   position: sticky;
   top: 0;
   z-index: 5;
-  padding: 12px 0;
+  align-items: end;
+  padding: 10px 0;
   background: var(--color-band);
-  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 var(--color-border), 0 6px 12px -10px rgba(0, 0, 0, 0.25);
 }
+/* One row: the unit is in the chart heading and the years are on the slider */
+.explore .controls .control-hint,
+.explore .controls .range-ends { display: none; }
+html { scroll-padding-top: 84px; }   /* jumps land below the pinned controls */
 
-/* Cards come first and are compact: an overview of the country and the indicator picker */
-.explore .cards { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
-.explore .country-card { padding: 10px 12px; }
+/* Cards come first and are compact: an overview of the country and the indicator picker.
+   Column counts divide 12, so the last row is never short. */
+.explore .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 600px) { .explore .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 861px) { .explore .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .explore .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.explore .country-card { gap: 2px; padding: 10px 12px; }
 .explore .country-card-value { font-size: 1.25rem; }
-.explore .country-card-gap { display: none; }   /* the exact gap is in the bar tooltip */
+.country-card .country-card-repmark { display: inline; font-size: 0.875rem; font-weight: 600; color: var(--color-muted); }
+.country-card .country-card-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+}
+.country-card-status .country-card-verdict { margin-top: 0; padding: 1px 8px; }
 
 /* Wide screens: the explore content uses more width and the two charts sit side by side,
    so the ranking and the trend for the same choice are on screen together. Chart text is

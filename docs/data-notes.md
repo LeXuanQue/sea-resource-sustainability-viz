@@ -98,7 +98,7 @@ This was the biggest surprise of Task 1.
 The other 8 indicators match exactly.
 
 **Decision: cut to the proposal range**, not the wider range. Three reasons:
-1. Keep the expected row count: 347 years x 8 countries = **2,776 rows**.
+1. Keep the expected row count: 345 years x 8 countries = **2,760 rows** (2,776 before 2026-12-02, when two indicators lost 2022).
 2. Match the indicator table in `README.md` and in the submitted proposal, with no edits needed.
 3. Avoid early stretches where only 1-2 countries report. Freshwater 1980-1986 has **only Viet Nam**;
    the median then equals Viet Nam's own value, so gap = 0 and the comparison label
@@ -203,8 +203,9 @@ The inputs are the **rounded** `v` values, not the raw values -- see
 With `n < 3`, **`median` and `n` are still written** (so the line chart does not break for no reason)
 but `rank`, `verdict` and `gap` are all `null`. Why: with `n = 1` the median equals
 that country's own value, so `gap = 0` and the verdict is always "level" -- meaningless.
-After cutting to the proposal range, only **2 cells are affected**:
-energy_intensity 2022 and renewable_energy 2022, both with **only Laos**.
+After cutting to the proposal range, only **2 cells were affected**:
+energy_intensity 2022 and renewable_energy 2022, both with **only Laos**. Since 2026-12-02
+both indicators end in 2021 (see `latestYear`), so no cell with `n < 3` is left.
 
 ### Rank
 Rank 1 = best for the `direction`. Method:
@@ -251,8 +252,11 @@ a **false** repeated run.
 
 ### `latestYear`
 The **most recent** year with at least **6 of 8** countries reporting. Why not the last year:
-the last year of some indicators has only one country (energy_intensity 2022 has **only Laos**),
+the last year of some indicators had only one country (energy_intensity 2022 had **only Laos**),
 and opening the page on that year would show an almost empty bar chart.
+Since 2026-12-02 the last configured year must itself reach 6 of 8 (proposal section 4):
+`build_data.py` stops with an error otherwise. energy_intensity and renewable_energy now end in
+2021, which removed 16 rows (Laos 2022 and 7 nulls each); no other value changed.
 
 ### A country with no value in a year
 **Its entry is left out of `countries` entirely** (no `null` is written). One approach, used
@@ -383,7 +387,7 @@ for f in ('data/values.json','data/snapshot.json','data/coverage.json'):
     print(f, old==new)
 "
 ```
-Result: `True` for all three files, and the key order + order of the 2,776 rows are also unchanged.
+Result: `True` for all three files, and the key order + order of the 2,776 rows (at the time) are also unchanged.
 
 ---
 
@@ -413,7 +417,7 @@ rule, **both places must be edited** -- this is deliberate, not an oversight.
 
 ### What it checks
 `meta.source`, `meta.accessed`, the list of 8 countries (**including order**), each indicator's
-metadata; row count (2,776 with all 12 indicators); no duplicate rows; every value
+metadata; row count (2,760 with all 12 indicators); no duplicate rows; every value
 equals the raw value rounded; **`null` if and only if the CSV has no such row**;
 `v = 0` only when the CSV really is 0 or a tiny number rounded to 0; `rep`;
 `median`; `n`; `rank` (ties as 1, 2, 2, 4); `verdict`; `gap`; `repShare`;
