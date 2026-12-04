@@ -26,11 +26,11 @@ https://lexuanque.github.io/sea-resource-sustainability-viz/
 
 ## 3. M2: indicator cards
 
-- [ ] 12 cards in two groups (Natural resources, Energy), each with value, unit, year, verdict, rank and gap to the median.
+- [ ] 12 cards in two groups (Natural resources, Energy), side by side on wide screens; each card shows a short name with a line icon, the value with its rank, and the unit (with the year when it is not the slider year). Hovering a card shows the full indicator name.
 - [ ] Year 2022, Viet Nam: Energy intensity and Renewable energy show their 2021 values, not "no data".
 - [ ] Year 1995, Viet Nam: Protected areas shows "no data before 2013"; Tree cover loss "no data before 2002"; Energy intensity "no data before 2000".
 - [ ] Clicking a card switches the indicator of the bar and line charts; the active card is outlined.
-- [ ] Verdict chips show a glyph and a word (▲ better, ▼ worse, ● level), readable without color.
+- [ ] Each ranked value starts with its verdict glyph (▲ better, ▼ worse, ● level) and is green when better and orange when worse; the key under the subtitle names the glyphs, so the verdict is readable without color.
 - [ ] The sentence under the cards states the level threshold with numbers filled in (3%, 1 point, 0.5, 3%).
 
 ## 4. M10: hero and story blocks

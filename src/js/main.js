@@ -263,7 +263,7 @@ function render(s) {
 
     $("#country-title").textContent = `${countryByCode[s.country].name} across all 12 indicators`;
     $("#country-subtitle").textContent =
-        `${s.year}, or the latest earlier year when shown · verdict against the regional median, rank among the countries reporting · ${CARD_REP_MARK} = same value reported for 3+ years · click a card to open it`;
+        `${s.year}, or the latest earlier year when shown · value color and arrow = verdict against the regional median, # = rank among the countries reporting · ${CARD_REP_MARK} = same value reported for 3+ years · click a card to open it`;
     if (typeof drawCountryCards === "function") {
         drawCountryCards(
             { resource: $("#country-cards-resource"), energy: $("#country-cards-energy") },
