@@ -796,7 +796,7 @@ svg.chart {
                                 the whole chapter, so the progress never moves either */
   display: flex;
   gap: 8px;
-  margin: 14px 0 12px;
+  margin: 32px 0 8px;           /* closer to the step than to the heading, so it groups with the step */
   padding: 0;
   list-style: none;
 }
