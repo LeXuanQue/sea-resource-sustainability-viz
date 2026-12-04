@@ -8,8 +8,11 @@
 //   median: [{y, v, n}],             // v is null when n < 3
 //   fadeRep, repShare                // fade repeated values only if repShare <= 0.5
 // }
-// options = { selected, note, endLabels }
+// options = { selected, note, endLabels, year }
 //   selected:  selected country code
+//   year:      year picked on the slider (explore chart only): a vertical marker at that year,
+//              with rings on Viet Nam's and the selected country's lines, links this chart to
+//              the ranking of that year. Left out, no marker is drawn (story charts).
 //   note:      false leaves #chart-trend-note alone (the story charts pass note: false)
 //   endLabels: true writes the name and last value of Viet Nam, the selected country and the
 //              median at the end of their lines, instead of relying on the legend (story charts)
@@ -206,12 +209,51 @@ function drawLineChart(svgEl, data, options = {}) {
         lcEndLabels(chart, labelled, x, y, ind);
     }
 
+    const year = options.year;
+    if (year !== undefined) lcYearMarker(chart, data, selected, year, x, y, h, prev, ms);
+
     // Snapshot for the next drawing (only the explore chart is redrawn; the story charts
     // are drawn once, so they never have a previous drawing to move from)
-    svgEl.__linePrev = { indicator: ind.id, ind, x: x.copy(), y: y.copy(), points, classes };
+    svgEl.__linePrev = { indicator: ind.id, ind, x: x.copy(), y: y.copy(), points, classes, year };
 
     // The scroll story (scrolly.js) adds its own marks on top, on the same scales.
     return { chart, x, y };
+}
+
+/**
+ * Year marker: a thin vertical line at the slider year with the year above it, and a ring on
+ * the lines of Viet Nam and the selected country at that year. No ring where a country has no
+ * value; no marker when the year is outside the indicator's years. The marker ignores the mouse,
+ * so the dots under it keep their tooltips. When the year changes within the same indicator,
+ * the marker slides from the old year.
+ */
+function lcYearMarker(chart, data, selected, year, x, y, h, prev, ms) {
+    const [y0, y1] = data.indicator.years;
+    if (year < y0 || year > y1) return;
+    const from = prev && prev.indicator === data.indicator.id && prev.year !== undefined
+        && prev.year >= y0 && prev.year <= y1 ? x(prev.year) : x(year);
+    const g = chart.append("g").attr("class", "year-marker").attr("pointer-events", "none")
+        .attr("transform", `translate(${from},0)`);
+    g.append("line").attr("class", "year-marker-line").attr("y1", 0).attr("y2", h);
+    // The year sits inside the plot at the top, beside the line (left of it near the right
+    // edge), with a white halo, so it never meets the unit written above the y axis.
+    const nearEnd = x(year) > x.range()[1] - 80;
+    g.append("text").attr("class", "year-marker-label")
+        .attr("x", nearEnd ? -6 : 6).attr("y", 18)
+        .attr("text-anchor", nearEnd ? "end" : "start").text(year);
+    const codes = selected !== DEFAULT_COUNTRY ? [DEFAULT_COUNTRY, selected] : [DEFAULT_COUNTRY];
+    codes.forEach(code => {
+        const row = (data.series[code] || []).find(d => d.y === year);
+        if (!row || row.v === null) return;
+        g.append("circle")
+            .attr("class", code === DEFAULT_COUNTRY ? "year-ring year-ring-vn" : "year-ring year-ring-selected")
+            .attr("cx", 0).attr("cy", y(row.v)).attr("r", 8);
+    });
+    if (ms > 0 && from !== x(year)) {
+        g.transition().duration(ms).ease(d3.easeCubicOut).attr("transform", `translate(${x(year)},0)`);
+    } else {
+        g.attr("transform", `translate(${x(year)},0)`);
+    }
 }
 
 /** "47.2%" for % units (the full unit is above the y axis), else the number alone. */

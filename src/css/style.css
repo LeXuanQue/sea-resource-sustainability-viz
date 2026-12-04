@@ -1109,3 +1109,12 @@ html { scroll-padding-top: 84px; }   /* jumps land below the pinned controls */
 /* Three KPI columns (above 860px): the number scales with the window, so "▼ −51.7 pts" stays
    on one line inside its column */
 @media (min-width: 861px) { .kpi-value { font-size: clamp(2.5rem, 4.4vw, 3.75rem); } }
+
+/* Year marker on the trend chart (line-chart.js, lcYearMarker): the slider year, linking the
+   trend to "The region in YEAR". Solid and grey, because dashes mean the median. */
+.year-marker-line { stroke: var(--color-text); stroke-opacity: 0.45; stroke-width: 1.5px; }
+.year-marker-label { font-size: 15px; font-weight: 700; fill: var(--color-text); paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+.year-ring { fill: none; stroke-width: 3px; }
+.year-ring-vn { stroke: var(--color-vn); }
+.year-ring-selected { stroke: var(--color-selected); }
+.charts .year-marker-label { font-size: 21px; }

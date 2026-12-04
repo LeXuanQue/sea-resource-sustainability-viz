@@ -110,16 +110,24 @@ function syncControls(s, ind) {
     $("#btn-back").classList.toggle("hidden", s.country === DEFAULT_COUNTRY);
 }
 
-function buildNote(ind, s, snap) {
+/**
+ * Note under the shared heading: what holds for both charts (unit, what the dashed line is).
+ * The year and how many countries report that year belong to the ranking (regionNote).
+ */
+function buildNote(ind) {
+    return `${ind.unit} · dashed line is the regional median of the countries reporting, Viet Nam included`;
+}
+
+/** Line under "The region in YEAR": sort order, and how many countries report that year. */
+function regionNote(ind, snap) {
     const n = snap ? snap.n : 0;
-    const parts = [`${ind.unit}, ${s.year}`];
-    parts.push(ind.direction === "none" ? "not ranked, sorted by value" : "best at top");
-    if (n >= 3) {
-        parts.push(`dashed line is the median of the ${n} countries reporting, Viet Nam included`);
-    } else {
-        parts.push(`only ${n} ${n === 1 ? "country" : "countries"} reporting, not enough to compute a median`);
-    }
-    return { text: parts.join(" · "), partial: n < 8 };
+    const order = ind.direction === "none"
+        ? "Not ranked · largest value at top"
+        : `▲ Best at top · ${ind.direction === "lower" ? "lower" : "higher"} is better`;
+    let count = "";
+    if (n < 3) count = `only ${n} ${n === 1 ? "country" : "countries"} reporting, no median`;
+    else if (n < 8) count = `${n} of 8 countries reporting`;
+    return { text: [order, count].filter(Boolean).join(" · "), partial: n < 8 };
 }
 
 /** Data for the bar chart: one entry per country, already ordered. */
@@ -236,15 +244,17 @@ function render(s) {
 
     syncControls(s, ind);
 
-    $("#chart-title").textContent = `${ind.name}, ${s.year}`;
+    // The shared heading has no year: the ranking is one year, the trend is all years. Each
+    // chart says its own time in its title.
+    $("#chart-title").textContent = ind.name;
+    $("#chart-note").textContent = buildNote(ind);
+    $("#chart-region-title").textContent = `The region in ${s.year}`;
+    $("#chart-trend-title").textContent = `Trend, ${ind.years[0]}–${ind.years[1]}`;
     // Sort order of the ranking, said above the chart: best is at the top, which means the
-    // smallest values first when lower is better.
-    $("#chart-region-subtitle").textContent = ind.direction === "none"
-        ? "Not ranked · largest value at top"
-        : `▲ Best at top · ${ind.direction === "lower" ? "lower" : "higher"} is better`;
-    const note = buildNote(ind, s, snap);
-    $("#chart-note").textContent = note.text;
-    $("#chart-note").classList.toggle("chart-note-partial", note.partial);
+    // smallest values first when lower is better; then how many countries report this year.
+    const region = regionNote(ind, snap);
+    $("#chart-region-subtitle").textContent = region.text;
+    $("#chart-region-subtitle").classList.toggle("chart-note-partial", region.partial);
 
     if (typeof drawBarChart === "function") {
         drawBarChart($("#chart-region"), getBarData(s, ind, snap), {
@@ -256,7 +266,7 @@ function render(s) {
     }
 
     if (typeof drawLineChart === "function") {
-        drawLineChart($("#chart-trend"), getLineData(s, ind), { selected: s.country });
+        drawLineChart($("#chart-trend"), getLineData(s, ind), { selected: s.country, year: s.year });
     } else {
         console.warn("drawLineChart is not written yet (line-chart.js).");
     }
