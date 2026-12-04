@@ -19,7 +19,6 @@
 // chart-utils.js and before main.js.
 
 const CARD_VN_CODE = "VNM";
-const CARD_REP_FADE_MAX = 0.5;   // fade repeated values only when repShare <= 0.5 (data/README.md)
 
 // Short verdict words with a glyph, so the verdict never relies on color; the subtitle above
 // the cards says they are against the regional median.
@@ -28,6 +27,34 @@ const CARD_VERDICT = {
     worse: { glyph: "▼", label: "Worse" },
     level: { glyph: "●", label: "Level" }
 };
+
+// Short card labels, so every name fits on one line and the values line up across a row.
+// The full team name stays in the tooltip, the screen-reader label and the chart titles.
+const CARD_SHORT_NAME = {
+    protected_areas: "Protected areas",
+    resource_depletion: "Resource depletion",
+    freshwater_withdrawals: "Freshwater withdrawals",
+    energy_intensity: "Energy intensity",
+    renewable_energy: "Renewable energy",
+    renewable_electricity: "Renewable electricity",
+    fossil_fuel: "Fossil fuel use"
+};
+
+/** Card header: short name, and the indicator's line icon when card-icons.js is loaded. */
+function cardHeader(ind) {
+    const head = cardEl("span", "country-card-head");
+    head.appendChild(cardEl("span", "country-card-name", CARD_SHORT_NAME[ind.id] || ind.name));
+    if (typeof CARD_ICONS !== "undefined" && CARD_ICONS[ind.id]) {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("class", "country-card-icon");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        svg.innerHTML = CARD_ICONS[ind.id];
+        head.appendChild(svg);
+    }
+    return head;
+}
 
 // Marks a value that repeats for 3+ years; explained once in the subtitle above the cards.
 const CARD_REP_MARK = "○";
@@ -65,33 +92,37 @@ function buildCountryCard(card, countryCode, onSelect, sliderYear) {
     btn.setAttribute("aria-pressed", card.active ? "true" : "false");
     if (!hasValue) btn.classList.add("country-card-nodata");
 
-    btn.appendChild(cardEl("span", "country-card-name", ind.name));
+    btn.title = ind.name;
+    btn.appendChild(cardHeader(ind));
 
     if (hasValue) {
-        const value = cardEl("span", "country-card-value", formatNumber(card.v, ind, "kpi"));
-        if (card.rep && typeof ind.repShare === "number" && ind.repShare <= CARD_REP_FADE_MAX) {
-            value.classList.add("is-rep");
+        // The value starts with the verdict glyph and is green when better, orange when worse
+        // (black when level or not ranked), so the verdict is read from the shape as well as
+        // the color (key above the cards). A repeated value keeps full strength on the card;
+        // the ○ mark after it says it repeats.
+        const verdict = card.verdict && CARD_VERDICT[card.verdict];
+        const value = cardEl("span", "country-card-value");
+        if (verdict) {
+            value.dataset.verdict = card.verdict;
+            const glyph = cardEl("span", "country-card-glyph", verdict.glyph);
+            glyph.setAttribute("aria-hidden", "true");
+            value.appendChild(glyph);
+            btn.setAttribute("aria-description", card.verdict === "level"
+                ? "Level with the regional median" : `${verdict.label} than the regional median`);
         }
+        value.appendChild(document.createTextNode(formatNumber(card.v, ind, "kpi")));
         if (card.rep) {
             const mark = cardEl("span", "country-card-repmark", ` ${CARD_REP_MARK}`);
             mark.setAttribute("aria-label", "same value reported for 3 or more years");
             value.appendChild(mark);
         }
-        btn.appendChild(value);
-        btn.appendChild(cardEl("span", "country-card-unit",
-            card.year !== sliderYear ? `${ind.unit}, ${card.year}` : ind.unit));
-
-        const line = cardEl("span", "country-card-status");
-        const verdict = card.verdict && CARD_VERDICT[card.verdict];
-        if (verdict) {
-            const tag = cardEl("span", "country-card-verdict");
-            tag.dataset.verdict = card.verdict;
-            tag.appendChild(cardEl("span", "country-card-glyph", verdict.glyph));
-            tag.appendChild(document.createTextNode(verdict.label));
-            line.appendChild(tag);
-        }
-        line.appendChild(cardEl("span", "country-card-rank", cardRankText(card)));
-        btn.appendChild(line);
+        // Value and rank share one line: the rank sits at the right end
+        const row = cardEl("span", "country-card-row");
+        row.appendChild(value);
+        row.appendChild(cardEl("span", "country-card-rank", cardRankText(card)));
+        btn.appendChild(row);
+        const unit = card.year !== sliderYear ? `${ind.unit}, ${card.year}` : ind.unit;
+        btn.appendChild(cardEl("span", "country-card-unit", unit));
     } else {
         btn.appendChild(cardEl("span", "country-card-value", "no data"));
         btn.appendChild(cardEl("span", "country-card-unit",

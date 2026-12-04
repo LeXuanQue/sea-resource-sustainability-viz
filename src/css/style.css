@@ -929,8 +929,10 @@ html { scroll-padding-top: 84px; }   /* jumps land below the pinned controls */
    Column counts divide 12, so the last row is never short. */
 .explore .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 600px) { .explore .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 861px) { .explore .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .explore .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* Wide screens: natural resources on the left half, energy on the right half, 3 x 2 each */
+@media (min-width: 1100px) {
+  .explore .cards-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+}
 .explore .country-card { gap: 2px; padding: 10px 12px; }
 .explore .country-card-value { font-size: 1.25rem; }
 .country-card .country-card-repmark { display: inline; font-size: 0.875rem; font-weight: 600; color: var(--color-muted); }
@@ -942,6 +944,34 @@ html { scroll-padding-top: 84px; }   /* jumps land below the pinned controls */
   margin-top: 4px;
 }
 .country-card-status .country-card-verdict { margin-top: 0; padding: 1px 8px; }
+
+/* Card header: short name on one line, line icon at the right in the muted text color.
+   The status line sits at the bottom, so verdicts line up across a row. */
+.country-card .country-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.explore .country-card-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.country-card-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.country-card[aria-pressed="true"] .country-card-icon { stroke: var(--color-text); }
+.explore .country-card-value { font-size: 1.5rem; }
+.explore .country-card .country-card-status { margin-top: auto; padding-top: 6px; }
 
 /* Wide screens: the explore content uses more width and the two charts sit side by side,
    so the ranking and the trend for the same choice are on screen together. Chart text is
@@ -1039,3 +1069,37 @@ html { scroll-padding-top: 84px; }   /* jumps land below the pinned controls */
     min-height: 300px;
   }
 }
+
+/* Value colored by verdict, with the verdict glyph before it (key: .verdict-key).
+   Only better and worse get a color; level and not ranked stay in the text color. */
+.country-card-value[data-verdict="better"] { color: var(--color-verdict-better); }
+.country-card-value[data-verdict="worse"]  { color: var(--color-verdict-worse); }
+.country-card-value .country-card-glyph {
+  display: inline;
+  margin-right: 6px;
+  font-size: 0.6em;
+  vertical-align: 0.25em;
+}
+.country-card .country-card-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.country-card-row .country-card-rank { white-space: nowrap; }
+
+.verdict-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+.verdict-key li[data-verdict="better"] span { color: var(--color-verdict-better); }
+.verdict-key li[data-verdict="worse"] span  { color: var(--color-verdict-worse); }
+.verdict-key li[data-verdict="better"] { color: var(--color-verdict-better); font-weight: 600; }
+.verdict-key li[data-verdict="worse"]  { color: var(--color-verdict-worse); font-weight: 600; }
+.verdict-key li[data-verdict="level"]  { color: var(--color-text); font-weight: 600; }

@@ -21,7 +21,7 @@ The page follows a "story first, then explore" design (proposal section 5.1, Des
 3. **Explore section**, driven by three shared controls (indicator, country, year):
    - a ranked bar chart of the 8 countries for one year, with the regional median;
    - a trend line chart of the 8 countries over time, with the regional median;
-   - 12 cards with every indicator for the selected country: value, year, rank, verdict and gap to the median.
+   - 12 cards with every indicator for the selected country: value, year, rank and verdict (arrow and color).
 
 Clicking a bar selects that country; "Back to Viet Nam" returns. Clicking a card opens that indicator.
 
@@ -56,7 +56,7 @@ All numbers are computed once by Python scripts and stored as JSON in `data/`. T
 | Level within 3% | 3% of the median or a floor, whichever is larger | With 3% alone, indicators with a small median are almost never level |
 | Orientation map | Not built | Listed as optional ("if time allows") in proposal section 7 |
 | "Regional median" | "median of the n countries reporting, Viet Nam included" | Avoids reading it as the median of the other seven |
-| M2 as a dot plot | 12 indicator cards | Cards show the value, year, rank and gap, not only a position |
+| M2 as a dot plot | 12 indicator cards | Cards show the value, year, rank and verdict, not only a position |
 | Only energy use per person unranked | Tree cover loss also unranked | Hectares favour small countries (proposal limitations) |
 
 ## Data source
