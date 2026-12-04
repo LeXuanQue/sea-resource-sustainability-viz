@@ -792,10 +792,11 @@ svg.chart {
 .scrolly.show-bars svg .bar-value { opacity: 1; transition-delay: calc(var(--i, 0) * 90ms + 0.7s); }
 
 /* Progress dots: how far through the story the reader is */
-.scrolly-progress {           /* above the heading, in place of a decorative rule */
+.scrolly-progress {           /* under the heading, above the step: the heading stays put for
+                                the whole chapter, so the progress never moves either */
   display: flex;
   gap: 8px;
-  margin: 0 0 16px;
+  margin: 14px 0 12px;
   padding: 0;
   list-style: none;
 }
