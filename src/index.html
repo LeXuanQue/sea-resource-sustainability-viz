@@ -19,10 +19,13 @@
        (story.js, playHero). -->
   <header class="site-header hero">
     <div class="hero-stage">
-      <p class="eyebrow">Viet Nam and 7 Southeast Asian countries · 12 indicators</p>
-      <h1 id="page-title">SEA Resource &amp; Energy Sustainability: Viet Nam's 30-Year Trajectory</h1>
-      <p id="page-question" class="question">How has Viet Nam's resource and energy sustainability evolved compared to Southeast Asian peers from 1990 to 2023?</p>
-      <p id="hero-answer" class="hero-answer">Viet Nam has regrown its forests past the regional median, but its renewable energy share fell as households left traditional biomass.</p>
+      <!-- Page title (what the page is about) above the headline (what the data says). The
+           project's formal title stays in <title> and in the report. -->
+      <div class="masthead">
+        <p class="masthead-title">Viet Nam&rsquo;s Resources &amp; Energy, compared with Southeast Asia</p>
+        <p class="masthead-sub">8 countries · 12 indicators · World Bank data, 1990–2023</p>
+      </div>
+      <h1 id="page-title">Forests recovered. Clean energy and protected land fell behind.</h1>
 
       <!-- M10 KPI cards. story.js fills .kpi-glyph, .kpi-value, .kpi-detail and .kpi-range
            from story.json.kpis and colors .kpi-number by the verdict; .kpi-label and data-of
@@ -36,7 +39,7 @@
         <li id="kpi-renewable" class="kpi">
           <span class="kpi-number"><span class="kpi-glyph" aria-hidden="true"></span><span class="kpi-value"></span></span>
           <span class="kpi-label">Renewable energy change, <span class="kpi-detail"></span></span>
-          <span class="kpi-range" data-of="of its energy"></span>
+          <span class="kpi-range" data-of="of its energy" data-note="mostly homes cooking less with firewood"></span>
         </li>
         <li id="kpi-protected" class="kpi">
           <span class="kpi-number"><span class="kpi-glyph" aria-hidden="true"></span><span class="kpi-value"></span></span>

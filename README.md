@@ -16,7 +16,7 @@ The page is static (HTML, CSS, JavaScript and D3.js v7, no backend) and runs on 
 
 The page follows a "story first, then explore" design (proposal section 5.1, Design A):
 
-1. **Hero:** the question, a one-line answer and three headline numbers.
+1. **Hero:** the page title, a one-sentence headline with the finding and three headline numbers.
 2. **Three story blocks**, readable without any interaction: forest area, renewable energy, protected areas. Each has a short text and a chart.
 3. **Explore section**, driven by three shared controls (indicator, country, year):
    - a ranked bar chart of the 8 countries for one year, with the regional median;

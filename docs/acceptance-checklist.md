@@ -35,7 +35,7 @@ https://lexuanque.github.io/sea-resource-sustainability-viz/
 
 ## 4. M10: hero and story blocks
 
-- [ ] The question, the one-line answer and the three KPI cards are visible without scrolling on a laptop screen.
+- [ ] The page title, the headline and the three KPI cards are visible without scrolling on a laptop screen.
 - [ ] KPI cards read +18.4 pts (better, 1990–2022), −51.7 pts (worse, 1990–2021), 2.9% (worse, 2023).
 - [ ] Every number in the story text is filled (no empty gaps) and matches `data/story.json`.
 - [ ] The three story charts are drawn (forest line chart, renewable energy line chart, protected areas bar chart for 2023) and do not react to clicks.
