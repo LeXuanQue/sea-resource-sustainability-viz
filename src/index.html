@@ -24,30 +24,28 @@
       <p id="page-question" class="question">How has Viet Nam's resource and energy sustainability evolved compared to Southeast Asian peers from 1990 to 2023?</p>
       <p id="hero-answer" class="hero-answer">Viet Nam has regrown its forests past the regional median, but its renewable energy share fell as households left traditional biomass.</p>
 
-      <!-- M10 KPI cards. story.js fills .kpi-value, .kpi-badge, .kpi-detail and .kpi-range
-           from story.json.kpis; .kpi-label and data-of are fixed text. -->
+      <!-- M10 KPI cards. story.js fills .kpi-glyph, .kpi-value, .kpi-detail and .kpi-range
+           from story.json.kpis and colors .kpi-number by the verdict; .kpi-label and data-of
+           are fixed text. -->
       <ul id="hero-kpis" class="kpis" aria-label="Headline numbers">
         <li id="kpi-forest" class="kpi">
-          <span class="kpi-badge"></span>
-          <span class="kpi-value"></span>
+          <span class="kpi-number"><span class="kpi-glyph" aria-hidden="true"></span><span class="kpi-value"></span></span>
           <span class="kpi-label">Forest area change, <span class="kpi-detail"></span></span>
           <span class="kpi-range" data-of="of its land"></span>
         </li>
         <li id="kpi-renewable" class="kpi">
-          <span class="kpi-badge"></span>
-          <span class="kpi-value"></span>
+          <span class="kpi-number"><span class="kpi-glyph" aria-hidden="true"></span><span class="kpi-value"></span></span>
           <span class="kpi-label">Renewable energy change, <span class="kpi-detail"></span></span>
           <span class="kpi-range" data-of="of its energy"></span>
         </li>
         <li id="kpi-protected" class="kpi">
-          <span class="kpi-badge"></span>
-          <span class="kpi-value"></span>
+          <span class="kpi-number"><span class="kpi-glyph" aria-hidden="true"></span><span class="kpi-value"></span></span>
           <span class="kpi-label">Protected areas share, <span class="kpi-detail"></span></span>
           <span class="kpi-range" data-of="of its territory"></span>
         </li>
       </ul>
 
-      <p class="kpi-note">pts = percentage points, the difference between two shares.</p>
+      <p class="kpi-note"><span class="kpi-key" data-verdict="better">▲ better than the regional median</span> · <span class="kpi-key" data-verdict="worse">▼ worse than the regional median</span> · pts = percentage points, the difference between two shares.</p>
       <p class="lead-in">Three things explain that answer. The other 9 indicators are in the explore section below.</p>
     </div>
   </header>

@@ -496,22 +496,19 @@ svg.chart {
   border-radius: 999px;
 }
 
-.country-card-verdict[data-verdict="better"],
-.kpi-badge[data-verdict="better"] {
+.country-card-verdict[data-verdict="better"] {
   color: var(--color-verdict-better);
   background: var(--color-verdict-better-bg);
   border-color: var(--color-verdict-better);
 }
 
-.country-card-verdict[data-verdict="worse"],
-.kpi-badge[data-verdict="worse"] {
+.country-card-verdict[data-verdict="worse"] {
   color: var(--color-verdict-worse);
   background: var(--color-verdict-worse-bg);
   border-color: var(--color-verdict-worse);
 }
 
-.country-card-verdict[data-verdict="level"],
-.kpi-badge[data-verdict="level"] {
+.country-card-verdict[data-verdict="level"] {
   color: var(--color-verdict-level);
   background: var(--color-verdict-level-bg);
   border-color: var(--color-verdict-level);
@@ -575,14 +572,15 @@ svg.chart {
   gap: 8px;
 }
 
-.kpi-badge {
-  align-self: flex-start;
-  padding: 3px 12px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  border: 1px solid transparent;
-  border-radius: 999px;
-}
+/* KPI number colored by its verdict, with the verdict glyph before it (key in .kpi-note).
+   Only better and worse get a color; level stays in the text color. */
+.kpi-number { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.kpi-glyph { font-size: clamp(1rem, 0.7rem + 1vw, 1.5rem); line-height: 1; }
+.kpi-number[data-verdict="better"],
+.kpi-key[data-verdict="better"] { color: var(--color-verdict-better); }
+.kpi-number[data-verdict="worse"],
+.kpi-key[data-verdict="worse"] { color: var(--color-verdict-worse); }
+.kpi-key { font-weight: 600; }
 
 .kpi-value {
   font-size: clamp(2.5rem, 1.6rem + 3vw, 4rem);
@@ -1103,3 +1101,7 @@ html { scroll-padding-top: 84px; }   /* jumps land below the pinned controls */
 .verdict-key li[data-verdict="better"] { color: var(--color-verdict-better); font-weight: 600; }
 .verdict-key li[data-verdict="worse"]  { color: var(--color-verdict-worse); font-weight: 600; }
 .verdict-key li[data-verdict="level"]  { color: var(--color-text); font-weight: 600; }
+
+/* Three KPI columns (above 860px): the number scales with the window, so "▼ −51.7 pts" stays
+   on one line inside its column */
+@media (min-width: 861px) { .kpi-value { font-size: clamp(2.5rem, 4.4vw, 3.75rem); } }
