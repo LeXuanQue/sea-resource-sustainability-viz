@@ -686,6 +686,16 @@ svg.chart {
 
 .scrolly-text { min-width: 0; padding-right: 8px; }
 .scrolly-text .story-heading { font-size: 1.375rem; line-height: 1.3; }
+/* Chapter label above each story heading: which indicator and which chapter of three; the
+   heading under it states only the finding */
+.story-kicker {
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
 
 /* One big number per step, the sentence underneath explains it */
 .step-figure {                /* same style and colour as the hero KPI numbers (Figure 1); the
