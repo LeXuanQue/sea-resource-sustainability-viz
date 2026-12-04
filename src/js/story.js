@@ -77,12 +77,13 @@ function fillKpis(kpis) {
         card.querySelector(".kpi-detail").textContent =
             years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : String(years[0]);
 
-        // One plain line under the label: where it started and ended, and Viet Nam's place
+        // One plain line under the label: where it started and ended, Viet Nam's place, and
+        // an optional fixed note from index.html (data-note, words only, no numbers)
         const range = card.querySelector(".kpi-range");
         if (range) {
             const of = range.dataset.of || "";
             const span = kpi.from !== undefined ? `from ${kpi.from}% to ${kpi.to}% ${of}` : of;
-            range.textContent = [span, kpi.place].filter(Boolean).join(" · ");
+            range.textContent = [span, kpi.place, range.dataset.note].filter(Boolean).join(" · ");
         }
     });
 }

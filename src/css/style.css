@@ -62,26 +62,28 @@ main,
   padding-bottom: 8px;
 }
 
-.eyebrow {
-  margin: 0 0 8px;
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-muted);
+/* Page title bar: what the page is about, then the context line, above a thin rule */
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0 0 28px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
 }
+.masthead p { margin: 0; }
+.masthead-title { font-size: 1.25rem; font-weight: 700; color: var(--color-text); }
+.masthead-sub { font-size: 0.875rem; color: var(--color-muted); }
 
+/* Headline: the finding in one short sentence, in the text color (color is kept for the
+   three numbers below) */
 h1 {
   margin: 0;
+  max-width: 24ch;
   font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.25rem);
   line-height: 1.2;
   text-wrap: balance;
-}
-
-.question {
-  margin: 12px 0 0;
-  max-width: 60ch;
-  font-size: 1.125rem;
-  color: var(--color-muted);
 }
 
 /* ---------- Control area ---------- */
@@ -527,13 +529,13 @@ svg.chart {
   padding: 24px 0 32px;
 }
 
-/* Intro motion (story.js, playHero): the answer fades in after the title, then each KPI
+/* Intro motion (story.js, playHero): the headline fades in, then each KPI
    rises in; its number counts up while Viet Nam's dot slides into place. */
 @keyframes hero-in {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: none; }
 }
-.js .hero-answer { animation: hero-in 0.7s ease 0.35s both; }
+.js #page-title { animation: hero-in 0.7s ease 0.35s both; }
 .js .kpi {
   opacity: 0;
   transform: translateY(20px);
@@ -547,14 +549,6 @@ svg.chart {
   font-size: 0.9375rem;
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
-}
-
-.hero-answer {
-  margin: 16px 0 0;
-  max-width: 62ch;
-  font-size: 1.25rem;
-  line-height: 1.45;
-  color: var(--color-text);
 }
 
 .kpis {
@@ -871,7 +865,7 @@ svg.chart {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .hero-answer, .js .lead-in, .js .kpi-note { animation: none; }
+  .js #page-title, .js .lead-in, .js .kpi-note { animation: none; }
   .js .kpi { opacity: 1; transform: none; transition: none; }
   .scrolly-steps .step,
   .scrolly svg * { transition: none !important; }
