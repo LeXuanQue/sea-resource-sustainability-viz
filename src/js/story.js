@@ -54,7 +54,21 @@ function fillStoryKeys(keys) {
     });
 }
 
-/** "+18.4 pts", "−51.7 pts", "2.9%". */
+/**
+ * The hero shows each indicator's latest share, in %, not its change in percentage points:
+ * "47.2%" with "up from 28.8% in 1990" under it reads more easily than "+18.4 pts", and the
+ * verdict colour (against the regional median in the latest year, snapshot.json) then belongs
+ * to the number shown. The change stays in story.json (value) for the story chapters.
+ */
+function kpiShown(kpis) {
+    const out = {};
+    Object.entries(kpis).forEach(([name, kpi]) => {
+        out[name] = kpi.from !== undefined ? { ...kpi, value: kpi.to, unit: "%", change: kpi.value } : kpi;
+    });
+    return out;
+}
+
+/** "47.2%", "2.9%" (or "+18.4 pts" for a unit other than %). */
 function kpiValueText(kpi) {
     const number = storyNumber(kpi.value, kpi.unit !== "%");
     return kpi.unit === "%" ? `${number}%` : `${number} ${kpi.unit}`;
@@ -74,15 +88,16 @@ function fillKpis(kpis) {
         card.querySelector(".kpi-glyph").textContent = verdict ? verdict.glyph : "";
         card.querySelector(".kpi-number").dataset.verdict = kpi.verdict;
         const years = kpi.years;
-        card.querySelector(".kpi-detail").textContent =
-            years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : String(years[0]);
+        card.querySelector(".kpi-detail").textContent = String(years[years.length - 1]);
 
         // One plain line under the label: where it started and ended, Viet Nam's place, and
         // an optional fixed note from index.html (data-note, words only, no numbers)
         const range = card.querySelector(".kpi-range");
         if (range) {
             const of = range.dataset.of || "";
-            const span = kpi.from !== undefined ? `from ${kpi.from}% to ${kpi.to}% ${of}` : of;
+            const from = kpi.from !== undefined
+                ? `${kpi.change < 0 ? "down" : "up"} from ${kpi.from}% in ${years[0]}` : "";
+            const span = [of, from].filter(Boolean).join(", ");
             range.textContent = [span, kpi.place, range.dataset.note].filter(Boolean).join(" · ");
         }
     });
@@ -180,8 +195,9 @@ function renderStory(data) {
         console.warn("story.json did not load: the story numbers stay empty.");
     } else {
         fillStoryKeys(data.story.keys);
-        fillKpis(data.story.kpis);
-        playHero(data.story.kpis);
+        const kpis = kpiShown(data.story.kpis);
+        fillKpis(kpis);
+        playHero(kpis);
     }
     drawStoryCharts(data.story ? data.story.keys : null);
 }
