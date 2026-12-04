@@ -16,8 +16,14 @@
 
 const STORY_COUNTRY = "VNM";
 
-// KPI badge text: glyph and words, so the verdict never relies on color (Phương's spec, section 3).
-const KPI_BADGE = { better: "▲ better vs region", worse: "▼ worse vs region", level: "● level with region" };
+// KPI verdict: a glyph before the number, and the number green (better) or orange (worse), as on
+// the indicator cards. The key under the numbers names the glyphs, and the screen-reader label
+// keeps the words, so the verdict never relies on color (Phương's spec, section 3).
+const KPI_VERDICT = {
+    better: { glyph: "▲", words: "better than the regional median" },
+    worse: { glyph: "▼", words: "worse than the regional median" },
+    level: { glyph: "●", words: "level with the regional median" }
+};
 
 // Keys whose value is a change or a gap: shown with a sign, "+18.4" or "−51.7" (data/README.md).
 const STORY_SIGNED = /(_change|_gap_\d{4})$/;
@@ -61,10 +67,12 @@ function fillKpis(kpis) {
         if (!card) return;
         const valueEl = card.querySelector(".kpi-value");
         valueEl.textContent = kpiValueText(kpi);
-        valueEl.setAttribute("aria-label", kpiValueText(kpi));   // stays right while it counts up
-        const badge = card.querySelector(".kpi-badge");
-        badge.textContent = KPI_BADGE[kpi.verdict] || kpi.verdict;
-        badge.dataset.verdict = kpi.verdict;
+        const verdict = KPI_VERDICT[kpi.verdict];
+        // the label stays right while the number counts up
+        valueEl.setAttribute("aria-label",
+            verdict ? `${kpiValueText(kpi)}, ${verdict.words}` : kpiValueText(kpi));
+        card.querySelector(".kpi-glyph").textContent = verdict ? verdict.glyph : "";
+        card.querySelector(".kpi-number").dataset.verdict = kpi.verdict;
         const years = kpi.years;
         card.querySelector(".kpi-detail").textContent =
             years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : String(years[0]);
